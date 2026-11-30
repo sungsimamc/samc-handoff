@@ -49,7 +49,24 @@ button,select,input{font:inherit;color:inherit}
 .top-in{max-width:1180px;margin:0 auto;display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px}
 .top h1{font-size:19px;font-weight:700;letter-spacing:-.01em}
 .top h1 span{color:var(--accent)}
-.brand{display:flex;align-items:center;gap:8px}
+.brand{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.slot-tag{font-size:12px;font-weight:700;color:var(--muted);margin-left:2px}
+.seg.slot{margin-left:6px}
+.seg button:disabled{opacity:.4;cursor:not-allowed}
+.chip.doc{background:var(--accent-soft);color:var(--accent);border-color:transparent}
+.chip.doc.big{font-size:13.5px;padding:3px 12px;font-weight:700}
+.sample{background:var(--orange-soft);color:var(--ink);border-color:transparent;font-size:13.5px}
+.nlist{display:flex;flex-direction:column;gap:12px}
+.nlist .sec{font-size:17px;margin:4px 0 0}
+.ncard{background:var(--surface);border:1px solid var(--line);border-left:6px solid var(--line);border-radius:10px;padding:14px 18px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.ncard.red{border-left-color:var(--red)} .ncard.orange{border-left-color:var(--orange)} .ncard.watch{border-left-color:var(--muted)} .ncard.new{border-left-color:var(--red);margin-top:4px}
+.ncard h4{margin:6px 0 0;font-size:12px;letter-spacing:.06em;color:var(--muted)}
+.nbody{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:12px;align-items:start}
+@media (max-width:760px){.nbody{grid-template-columns:1fr}}
+.quiet{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:8px}
+.quiet li{background:var(--sunk);border-radius:8px;padding:8px 10px;display:flex;flex-wrap:wrap;gap:4px 6px;align-items:baseline;font-size:13.5px}
+.quiet .qn{flex-basis:100%;color:var(--ink)}
+.quiet .u,.ncard .u{color:var(--muted);font-size:12px}
 .brand img{flex:none;border-radius:6px;background:#fff;padding:1px}
 .asof{font-size:12.5px;color:var(--muted)}
 .date-pick{display:flex;align-items:center;gap:6px;font-size:13px}
@@ -161,7 +178,8 @@ th{font-size:12px;color:var(--muted);font-weight:500;white-space:nowrap}
 
 <div class="top"><div class="top-in">
   <h1 class="brand"><img src="logo-mark.png" width="30" height="30" alt="성심동물메디컬센터">입원환자 인계 <span id="t-date">—</span></h1>
-  <div class="date-pick"><label for="datesel">보고서</label><select id="datesel"></select></div>
+  <div class="date-pick"><label for="datesel">날짜</label><select id="datesel"></select>
+    <div class="seg slot" role="group" aria-label="보고서 종류"><button type="button" data-slot="07">07시 야간</button><button type="button" data-slot="12">12시 정오</button></div></div>
   <div class="asof" id="asof"></div>
   <div class="tally" id="tally"></div>
 </div></div>
@@ -256,7 +274,48 @@ function timeline(r){
 
 function render(){
   const r = state.report; if(!r) return;
-  $("#t-date").innerHTML = kdate(r.reportDate);
+  const night = r.reportType === "night";
+  document.querySelectorAll("[data-slot]").forEach(b=>{ const has = (meta.reports||[]).some(e=>e.date===r.reportDate && e.slot===b.dataset.slot);
+    b.disabled = !has; b.setAttribute("aria-pressed", String(b.dataset.slot===(night?"07":"12"))); b.title = has ? "" : "이 날짜의 보고서가 아직 없습니다"; });
+  const sel=$("#datesel"); if(sel.value!==r.reportDate) sel.value=r.reportDate;
+  if (night) return renderNight(r);
+  renderDay(r);
+}
+
+const SEV = {red:"긴급", orange:"주의", watch:"관찰"};
+function renderNight(r){
+  $("#t-date").innerHTML = `${kdate(r.reportDate)} <small class="slot-tag">07시 야간</small>`;
+  $("#asof").innerHTML = `야간 기록 <span class="num">${esc(r.period||"")}</span>${r.sample?' · <b>샘플</b>':''}`;
+  const c = r.counts||{};
+  $("#tally").innerHTML = `<span class="chip">07시 입원 <b>${r.total}</b></span><span class="chip ${c.newAdmissions?"red":""}">야간 신규 <b>${c.newAdmissions||0}</b></span><span class="chip orange"><span class="dot"></span>특이사항 <b>${c.events||0}</b></span><span class="chip green"><span class="dot"></span>변화 없음 <b>${c.quiet||0}</b></span>`;
+  const all = [...(r.newAdmissions||[]), ...(r.events||[]), ...(r.quiet||[])];
+  const docs = [...new Set(all.map(x=>x.doctor).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"ko"));
+  if (state.doc && !docs.includes(state.doc)) state.doc = "";
+  const pass = x => !state.doc || x.doctor===state.doc;
+  const dnr = x => x.dnr ? '<span class="chip dnr">DNR</span>' : "";
+  const doc = x => x.doctor ? `<span class="chip doc">주치의 ${esc(x.doctor)}</span>` : "";
+  const adm = (r.newAdmissions||[]).filter(pass).map(a=>`<article class="ncard new"><div class="c-head"><span class="chip red">야간 입원${a.time?` ${esc(a.time)}`:""}</span><h3>${esc(a.name)}</h3>${dnr(a)}<span class="chip doc big">익일 주치의 ${esc(a.doctor||"미정")}</span></div>
+      <div class="c-meta">${esc(a.meta||"")}</div><p class="c-snap">${esc(a.reason||"")}</p>${a.treatment?`<h4>응급·입원 처치</h4>${lines(a.treatment)}`:""}${a.current?`<h4>07시 상태</h4>${lines(a.current)}`:""}</article>`).join("");
+  const ev = (r.events||[]).filter(pass).map(e=>`<article class="ncard ${e.priority}"><div class="c-head"><span class="chip ${e.priority==="watch"?"":e.priority}"><span class="dot"></span>${SEV[e.priority]||"주의"}</span><h3>${esc(e.name)}</h3>${dnr(e)}${doc(e)}</div>
+      <div class="c-meta">${esc(e.meta||"")}</div><p class="c-snap">${esc(e.summary)}</p>
+      <div class="nbody">${lines((e.timeline||[]).join("\n"))}${e.chart?`<div class="charts">${chart(e.chart)}</div>`:""}</div></article>`).join("");
+  const quiet = (r.quiet||[]).filter(pass).map(q=>`<li><b>${esc(q.name)}</b>${q.dnr?' <span class="chip dnr">DNR</span>':""} <span class="u">${esc(q.doctor||"")}</span>${q.note?`<span class="qn">${esc(q.note)}</span>`:'<span class="qn u">특이사항 없음</span>'}</li>`).join("");
+  $("#app").innerHTML = `
+  ${r.sample?'<div class="panel sample">샘플 보고서입니다 — 11월 29일 밤 차트로 만든 예시이며, 매일 07시 자동 작성은 아직 켜져 있지 않습니다.</div>':""}
+  <div class="two">
+    <section class="panel"><h2>밤사이 핵심</h2><ul class="alerts">${(r.headline||[]).map(h=>`<li style="color:var(--orange)"><span class="dot"></span><span style="color:var(--ink)">${esc(h)}</span></li>`).join("")}</ul></section>
+    <section class="panel"><h2>오늘 아침 확인</h2>${lines((r.morning||[]).join("\n"),"todo")}</section>
+  </div>
+  <div class="tools"><select id="doc" aria-label="주치의 필터"><option value="">주치의 전체</option>${docs.map(d=>`<option value="${esc(d)}" ${state.doc===d?"selected":""}>${esc(d)} (${all.filter(x=>x.doctor===d).length})</option>`).join("")}</select></div>
+  <section class="panel"><h2>야간 신규 입원 <small>22–07시 내원 후 입원</small></h2>${adm || '<p class="empty">야간 신규 입원 없음</p>'}</section>
+  <section class="nlist"><h2 class="sec">밤사이 특이사항</h2>${ev || '<div class="panel empty">특이사항 있는 환자가 없습니다.</div>'}</section>
+  <section class="panel"><h2>특이사항 없음 <small>야간 바이탈·처치 정상 범위</small></h2><ul class="quiet">${quiet || '<li class="empty">해당 없음</li>'}</ul></section>
+  <p class="foot">${esc(r.note||"")}</p>`;
+  $("#doc").onchange=e=>{state.doc=e.target.value;render();};
+}
+
+function renderDay(r){
+  $("#t-date").innerHTML = `${kdate(r.reportDate)} <small class="slot-tag">12시 정오</small>`;
   $("#asof").innerHTML = `차트·검사 확인 시각 <span class="num">${fmtTime(r.dataAsOf)}</span>`;
   const c = r.counts||{};
   $("#tally").innerHTML = `<span class="chip">현재 <b>${r.total}</b></span><span class="chip red"><span class="dot"></span>긴급 <b>${c.red||0}</b></span><span class="chip orange"><span class="dot"></span>주의 <b>${c.orange||0}</b></span><span class="chip green"><span class="dot"></span>안정 <b>${c.green||0}</b></span>`;
@@ -310,21 +369,24 @@ async function setKeys(bits){
   keys = { enc: await crypto.subtle.importKey("raw", b.slice(0,32), {name:"AES-CBC"}, false, ["decrypt"]),
            mac: await crypto.subtle.importKey("raw", b.slice(32,64), {name:"HMAC", hash:"SHA-256"}, false, ["verify"]) };
 }
-async function decryptFile(date){
-  const res = await fetch(`reports/${date}.enc.json`, {cache:"no-store"}); if(!res.ok) throw new Error("fetch");
+async function decryptFile(entry){
+  const res = await fetch(`reports/${entry.file}`, {cache:"no-store"}); if(!res.ok) throw new Error("fetch");
   const e = await res.json(); const iv=b64(e.iv), ct=b64(e.ct);
   const data = new Uint8Array(iv.length+ct.length); data.set(iv); data.set(ct, iv.length);
   if(!await crypto.subtle.verify("HMAC", keys.mac, b64(e.mac), data)) throw new Error("badpw");
   const pt = await crypto.subtle.decrypt({name:"AES-CBC", iv}, keys.enc, ct);
   return JSON.parse(new TextDecoder().decode(pt));
 }
-async function load(date){
-  try{ state.report = await decryptFile(date); render(); }
+async function load(entry){
+  try{ state.report = await decryptFile(entry); state.doc=""; render(); window.scrollTo(0,0); }
   catch(e){
     if(e.message==="badpw"){ try{localStorage.removeItem(KEY_STORE)}catch(_){} keys=null; gate("비밀번호가 바뀌었거나 맞지 않습니다. 다시 입력해 주세요."); return; }
-    $("#app").innerHTML = `<div class="err">${esc(date)} 보고서를 불러오지 못했습니다. 잠시 후 새로고침해 주세요.</div>`;
+    $("#app").innerHTML = `<div class="err">${esc(kdate(entry.date))} ${entry.slot}시 보고서를 불러오지 못했습니다. 잠시 후 새로고침해 주세요.</div>`;
   }
 }
+// newest published first: date desc, then 12 before 07 on the same date
+const normalize = list => list.map(e=>({date:e.date, slot:e.slot||"12", file:e.file||`${e.date}.enc.json`}))
+  .sort((a,b)=> b.date.localeCompare(a.date) || b.slot.localeCompare(a.slot));
 function gate(msg){
   $("#app").innerHTML = `<form class="panel gate" id="gate"><h2>입원환자 인계</h2><p>공유 비밀번호를 입력해 보고서를 확인하세요.</p>
     <label for="pw">비밀번호</label><input id="pw" type="password" autocomplete="current-password" required>
@@ -332,21 +394,25 @@ function gate(msg){
   $("#pw").focus();
   $("#gate").onsubmit = async ev => { ev.preventDefault(); const btn=ev.target.querySelector("button"); btn.disabled=true; $("#gmsg").textContent="확인 중…";
     try{ const bits = await deriveBits($("#pw").value); await setKeys(bits);
-      const first = meta.reports[0].date; state.report = await decryptFile(first);
+      state.report = await decryptFile(meta.reports[0]);
       try{ localStorage.setItem(KEY_STORE, JSON.stringify({k:tob64(bits), exp:Date.now()+KEEP_MS})); }catch(_){}
       start(); }
     catch(e){ keys=null; btn.disabled=false; $("#gmsg").textContent = e.message==="badpw" ? "비밀번호가 맞지 않습니다." : "불러오기에 실패했습니다. 네트워크를 확인해 주세요."; } };
 }
 function start(){
-  const sel=$("#datesel"); sel.innerHTML = meta.reports.map(i=>`<option value="${esc(i.date)}">${kdate(i.date)}</option>`).join("");
-  sel.onchange=()=>load(sel.value);
-  if(state.report && state.report.reportDate===meta.reports[0].date) render(); else load(meta.reports[0].date);
+  const dates = [...new Set(meta.reports.map(e=>e.date))];
+  const sel=$("#datesel"); sel.innerHTML = dates.map(d=>`<option value="${esc(d)}">${kdate(d)}</option>`).join("");
+  sel.onchange=()=>{ const cur = state.report && state.report.reportType==="night" ? "07" : "12";
+    const e = meta.reports.find(x=>x.date===sel.value && x.slot===cur) || meta.reports.find(x=>x.date===sel.value); if(e) load(e); };
+  document.querySelectorAll("[data-slot]").forEach(b=>b.onclick=()=>{ const e = meta.reports.find(x=>x.date===sel.value && x.slot===b.dataset.slot); if(e) load(e); });
+  const first = meta.reports[0];
+  if(state.report && state.report.reportDate===first.date && (state.report.reportType==="night"?"07":"12")===first.slot) render(); else load(first);
 }
 (async function init(){
   if(!window.crypto || !crypto.subtle){ $("#app").innerHTML = `<div class="err">이 브라우저에서는 열 수 없습니다. Chrome·Safari 최신 버전으로 열어 주세요.</div>`; return; }
   try{ const r = await fetch("reports/index.json",{cache:"no-store"}); meta = await r.json(); }catch(e){}
   if(!meta || !(meta.reports||[]).length){ $("#app").innerHTML = `<div class="err">보고서 목록을 불러오지 못했습니다.</div>`; return; }
-  meta.reports.sort((a,b)=>b.date.localeCompare(a.date));
+  meta.reports = normalize(meta.reports);
   let saved=null; try{ saved = JSON.parse(localStorage.getItem(KEY_STORE)||"null"); }catch(_){}
   if(saved && saved.exp > Date.now()){ try{ await setKeys(b64(saved.k).buffer); start(); return; }catch(_){} }
   gate();
