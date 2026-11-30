@@ -11,18 +11,18 @@
 :root{
   --bg:#f2f5f6; --surface:#ffffff; --sunk:#e8eef0; --ink:#14212b; --muted:#566874; --line:#d6dfe4;
   --accent:#0e6f68; --accent-soft:#d9efec;
-  --red:#b3261e; --red-soft:#fbe4e1; --orange:#a85a00; --orange-soft:#fdeed9; --green:#23704a; --green-soft:#def2e6;
+  --red:#b3261e; --red-soft:#fbe4e1; --orange:#a85a00; --orange-soft:#fdeed9; --green:#23704a; --green-soft:#def2e6; --hi:#c62828; --lo:#1f5fbf;
   --f-body:"IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;
   --f-mono:"IBM Plex Mono",ui-monospace,Consolas,monospace;
 }
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
   --bg:#0e1418; --surface:#162027; --sunk:#1d2932; --ink:#e4ecf1; --muted:#97a8b4; --line:#2a3842;
   --accent:#45c2b3; --accent-soft:#173b38;
-  --red:#ff7b70; --red-soft:#3b1d1b; --orange:#f2a84e; --orange-soft:#3a2a14; --green:#62cf92; --green-soft:#16321f; color-scheme:dark}}
+  --red:#ff7b70; --red-soft:#3b1d1b; --orange:#f2a84e; --orange-soft:#3a2a14; --green:#62cf92; --green-soft:#16321f; --hi:#ff6f66; --lo:#6ea8ff; color-scheme:dark}}
 :root[data-theme="dark"]{
   --bg:#0e1418; --surface:#162027; --sunk:#1d2932; --ink:#e4ecf1; --muted:#97a8b4; --line:#2a3842;
   --accent:#45c2b3; --accent-soft:#173b38;
-  --red:#ff7b70; --red-soft:#3b1d1b; --orange:#f2a84e; --orange-soft:#3a2a14; --green:#62cf92; --green-soft:#16321f; color-scheme:dark}
+  --red:#ff7b70; --red-soft:#3b1d1b; --orange:#f2a84e; --orange-soft:#3a2a14; --green:#62cf92; --green-soft:#16321f; --hi:#ff6f66; --lo:#6ea8ff; color-scheme:dark}
 *{box-sizing:border-box}
 body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.6;
   padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 48px}
@@ -126,8 +126,11 @@ th{font-size:12px;color:var(--muted);font-weight:500;white-space:nowrap}
 .vt time{color:var(--muted);font-size:11.5px}
 .labs td,.labs th{padding:5px 6px}
 .labs .v{font-family:var(--f-mono);white-space:nowrap}
-.fl-high,.fl-low{color:var(--orange);font-weight:700}
-.fl-critical{color:var(--red);font-weight:700}
+.labs td.hi{color:var(--hi);font-weight:700}
+.labs td.lo{color:var(--lo);font-weight:700}
+.labs .u{color:var(--muted);font-size:12px;font-weight:400}
+.labs td{font-size:14px}
+.tools select{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:5px 8px;font-size:13px}
 .dev{font-size:11px;color:var(--muted)}
 .charts{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
 .chart{border:1px solid var(--line);border-radius:8px;padding:8px 10px 4px;min-width:0}
@@ -163,7 +166,12 @@ th{font-size:12px;color:var(--muted);font-weight:500;white-space:nowrap}
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));
 const PR = {red:"긴급", orange:"주의", green:"안정"};
-const fmtTime = iso => { if(!iso) return "—"; const m = String(iso).match(/(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/); return m ? `${+m[2]}/${+m[3]} ${m[4]}:${m[5]}` : esc(iso); };
+const DOW = "일월화수목금토";
+const kdate = s => { const m = String(s||"").match(/(\d{4})-(\d{2})-(\d{2})/); if(!m) return esc(s); const d = new Date(+m[1], +m[2]-1, +m[3]); return `${+m[2]}월 ${+m[3]}일 (${DOW[d.getDay()]})`; };
+const kday = s => { const m = String(s||"").match(/(\d{4})-(\d{2})-(\d{2})/); return m ? `${+m[2]}월 ${+m[3]}일` : esc(s); };
+const fmtTime = iso => { if(!iso) return "—"; const m = String(iso).match(/(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/); return m ? `${+m[2]}월 ${+m[3]}일 ${m[4]}:${m[5]}` : esc(iso); };
+const doctorOf = p => (p.meta.match(/주치의 (\S+)/)||["",""])[1];
+const CBC_UNIT = /^(10x\d+\/(L|μL)|K\/μL)$/;   // CBC cell-count units: shown without unit text
 const lines = (txt, cls) => { const arr = String(txt||"").split(/\n+/).map(s=>s.trim()).filter(Boolean); return arr.length ? `<ul class="lines ${cls||""}">${arr.map(l=>`<li>${esc(l)}</li>`).join("")}</ul>` : `<p class="empty">기록 없음</p>`; };
 const slug = n => "p-" + Array.from(n).map(c=>c.charCodeAt(0).toString(36)).join("");
 
@@ -189,14 +197,19 @@ function chart(c){
 
 function labTable(list){
   if(!list || !list.length) return "";
-  const rows = list.map(r=>{
-    const prev = (r.previousValue!=null || r.previousDisplay) ? `${esc(r.previousDisplay ?? r.previousValue)} <span class="dev">${esc((r.previousDate||"").slice(5).replace("-","/"))}</span>` : "—";
+  // % rows (NEU%, PCT% …) are dropped; HCT stays as the anemia marker.
+  const keep = list.filter(r => !(r.unit==="%" && !/^HCT$/i.test(r.name)) && !/%$/.test(r.name));
+  if(!keep.length) return "";
+  const dir = r => { const v=r.value; if(typeof v==="number" && r.refHigh!=null && v>r.refHigh) return "hi"; if(typeof v==="number" && r.refLow!=null && v<r.refLow) return "lo";
+    return r.flag==="high"?"hi":r.flag==="low"?"lo":""; };
+  const unit = u => (!u || CBC_UNIT.test(u)) ? "" : ` <span class="u">${esc(u)}</span>`;
+  const rows = keep.map(r=>{
+    const prev = (r.previousValue!=null || r.previousDisplay) ? `${esc(r.previousDisplay ?? r.previousValue)} <span class="u">${kday(r.previousDate)}</span>` : "—";
     let arrow=""; if(typeof r.value==="number" && typeof r.previousValue==="number" && r.value!==r.previousValue) arrow = r.value>r.previousValue?" ↑":" ↓";
     const ref = (r.refLow!=null && r.refHigh!=null) ? `${r.refLow}–${r.refHigh}` : (r.reference||"");
-    const fl = r.flag && r.flag!=="normal" ? `fl-${r.flag}` : "";
-    return `<tr><td>${esc(r.name)}<div class="dev">${esc(r.device||"")} ${esc((r.date||"").slice(5).replace("-","/"))} ${esc(r.time||"")}</div></td><td class="v ${fl}">${esc(r.displayValue)}${arrow}</td><td class="v">${prev}</td><td class="dev">${esc(r.unit)}${ref?`<br>${esc(ref)}`:""}</td></tr>`;
+    return `<tr><td>${esc(r.name)}</td><td class="v ${dir(r)}">${esc(r.displayValue)}${arrow}${unit(r.unit)}</td><td class="v">${prev}</td><td class="v u">${esc(ref)}</td></tr>`;
   }).join("");
-  return `<div class="tbl-wrap"><table class="labs"><thead><tr><th>항목</th><th>값</th><th>이전</th><th>단위·참고</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+  return `<div class="tbl-wrap"><table class="labs"><thead><tr><th>항목</th><th>값</th><th>이전</th><th>참고범위</th></tr></thead><tbody>${rows}</tbody></table></div>`;
 }
 
 function card(p, d){
@@ -206,7 +219,7 @@ function card(p, d){
   const charts = (d.trendCharts||[]).map(chart).join("");
   const c = d.consultation;
   const consult = c ? `<div class="blk full"><h4>상담·결정</h4><div class="consult"><div class="who">${esc(c.recordedAt||"")} · ${esc(c.doctor||"")} · ${esc(c.source||"")}</div><p>${esc(c.summary)}</p>${(c.decisions||[]).length?lines(c.decisions.join("\n")):""}</div></div>` : "";
-  const sched = (d.schedule||[]).length ? `<div class="blk full"><h4>오늘 남은 일정</h4><div class="sched">${d.schedule.map(s=>`<span>${esc(s)}</span>`).join("")}</div></div>` : "";
+  const sched = "";
   return `<details class="card ${p.priority}" id="${slug(p.name)}" data-pr="${p.priority}" data-name="${esc(p.name)}" open>
   <summary><div class="c-head"><span class="chip ${p.priority}"><span class="dot"></span>${PR[p.priority]||p.priority}</span><h3>${esc(p.name)}</h3>${cpr}</div>
   <div class="c-meta">${esc(p.meta)}</div><div class="c-snap">${esc(p.snapshot)}</div></summary>
@@ -234,42 +247,41 @@ function timeline(r){
 
 function render(){
   const r = state.report; if(!r) return;
-  $("#t-date").textContent = r.reportDate;
-  $("#asof").innerHTML = `자료 기준 <span class="num">${fmtTime(r.dataAsOf)}</span> · 작성 <span class="num">${fmtTime(r.generatedAt)}</span>`;
+  $("#t-date").innerHTML = kdate(r.reportDate);
+  $("#asof").innerHTML = `차트·검사 확인 시각 <span class="num">${fmtTime(r.dataAsOf)}</span>`;
   const c = r.counts||{};
-  $("#tally").innerHTML = `<span class="chip">현재 <b>${r.total}</b></span><span class="chip red"><span class="dot"></span>긴급 <b>${c.red||0}</b></span><span class="chip orange"><span class="dot"></span>주의 <b>${c.orange||0}</b></span><span class="chip green"><span class="dot"></span>안정 <b>${c.green||0}</b></span><span class="chip dnr">DNR <b>${(r.resuscitation||{}).DNR??"?"}</b></span>`;
+  $("#tally").innerHTML = `<span class="chip">현재 <b>${r.total}</b></span><span class="chip red"><span class="dot"></span>긴급 <b>${c.red||0}</b></span><span class="chip orange"><span class="dot"></span>주의 <b>${c.orange||0}</b></span><span class="chip green"><span class="dot"></span>안정 <b>${c.green||0}</b></span>`;
   const ac = r.admissionChanges||{};
   const names = l => (l||[]).map(x=>`<b>${esc(x.name)}</b> <span class="dev">${esc(x.note||"")}</span>`).join("<br>") || "—";
+  const plain = l => (l||[]).map(x=>`<b>${esc(x.name)}</b>`).join(" · ") || "—";
+  const docs = [...new Set(r.patients.map(doctorOf).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"ko"));
+  if (state.doc && !docs.includes(state.doc)) state.doc = "";
   const names_ = (r.patients||[]).map(p=>p.name);
   const linkify = t => { let s=esc(t); for(const n of names_){ const e=esc(n); if(s.startsWith(e)) { s = `<a href="#${slug(n)}">${e}</a>` + s.slice(e.length); break; } } return s; };
   const prio = n => (r.patients.find(p=>t(n).startsWith(p.name))||{}).priority||"orange";
   function t(x){return String(x)}
   const alerts = (Array.isArray(r.headline)?r.headline:[r.headline]).filter(Boolean).map(h=>`<li style="color:var(--${prio(h)})"><span class="dot"></span><span style="color:var(--ink)">${linkify(h)}</span></li>`).join("");
-  const filtered = r.patients.filter(p => (state.filter==="all"||p.priority===state.filter) && (!state.q || p.name.includes(state.q) || p.meta.includes(state.q)));
+  const filtered = r.patients.filter(p => (state.filter==="all"||p.priority===state.filter) && (!state.doc || doctorOf(p)===state.doc) && (!state.q || p.name.includes(state.q) || p.meta.includes(state.q)));
   const board = r.patients.map(p=>`<tr data-go="${slug(p.name)}" ${filtered.includes(p)?"":"hidden"}><td><span class="sev ${p.priority}"></span></td><td><div class="nm">${esc(p.name)} ${/DNR/.test(p.meta)?'<span class="chip dnr">DNR</span>':""}</div><div class="sub">${esc((p.meta.match(/(\S+구역-\d+|고양이-\d+|대형견-\d+|격리장\S*)/)||[""])[0])} · ${esc((p.meta.match(/주치의 (\S+)/)||["",""])[1])}</div></td><td>${esc(p.snapshot)}</td></tr>`).join("");
   const rounds = (r.rounds||[]).map(x=>`<li>${linkify(x)}</li>`).join("");
   const om = (r.omissions||[]).map(x=>`<li>${linkify(x)}</li>`).join("");
   $("#app").innerHTML = `
   <div class="two">
     <section class="panel"><h2>입원 변동</h2><p class="chg-line">${esc(ac.summary||"")}</p>
-      <dl class="chg-grid"><dt>오늘 입원</dt><dd>${names(ac.newAdmissions)}</dd><dt>직전 보고 후 편입</dt><dd>${names(ac.addedSincePrevious)}</dd><dt>퇴원·비활성</dt><dd>${names(ac.discharged)}</dd><dt>퇴원 예정·협의</dt><dd>${names(ac.plannedDischarge)}</dd>${(ac.nameIssues||[]).length?`<dt>명단 불일치</dt><dd>${names(ac.nameIssues)}</dd>`:""}</dl>
+      <dl class="chg-grid"><dt>오늘 입원</dt><dd>${names(ac.newAdmissions)}</dd><dt>퇴원</dt><dd>${plain(ac.discharged)}</dd><dt>퇴원 예정·협의</dt><dd>${names(ac.plannedDischarge)}</dd>${(ac.nameIssues||[]).length?`<dt>명단 불일치</dt><dd>${names(ac.nameIssues)}</dd>`:""}</dl>
       <p class="dev">CPR ${r.resuscitation?.CPR??"?"} · DNR ${r.resuscitation?.DNR??"?"}${(r.resuscitation?.DNRPatients||[]).length?` (${esc(r.resuscitation.DNRPatients.join("·"))})`:""}</p></section>
     <section class="panel"><h2>이번에 놓치면 안 되는 것</h2><ul class="alerts">${alerts}</ul></section>
   </div>
   <section class="panel"><h2>한눈 보드 <small>행을 누르면 상세로 이동</small></h2>
     <div class="tools"><div class="seg" role="group" aria-label="우선도 필터">${["all","red","orange","green"].map(k=>`<button type="button" data-f="${k}" aria-pressed="${state.filter===k}">${k==="all"?"전체":PR[k]}</button>`).join("")}</div>
+      <select id="doc" aria-label="주치의 필터"><option value="">주치의 전체</option>${docs.map(d=>`<option value="${esc(d)}" ${state.doc===d?"selected":""}>${esc(d)} (${r.patients.filter(p=>doctorOf(p)===d).length})</option>`).join("")}</select>
       <input id="q" type="search" placeholder="환자 이름·구역 검색" value="${esc(state.q)}" aria-label="환자 검색">
       <button type="button" class="ghost" id="fold">상세 모두 접기/펼치기</button></div>
     <div class="tbl-wrap"><table class="board"><thead><tr><th></th><th>환자</th><th>한 줄 요약</th></tr></thead><tbody>${board}</tbody></table></div></section>
-  ${timeline(r)}
   <section class="cards">${filtered.map(p=>card(p,(r.patientDetails||{})[p.name])).join("") || '<div class="panel empty">조건에 맞는 환자가 없습니다.</div>'}</section>
-  <div class="two">
-    <section class="panel"><h2>${esc(r.roundsTitle||"주치의 확인사항")}</h2><ul class="lines todo">${rounds||"<li>없음</li>"}</ul></section>
-    <section class="panel"><h2>미확인·기록 공백</h2><ul class="lines">${om||"<li>없음</li>"}</ul></section>
-  </div>
-  ${(r.excluded||[]).length?`<section class="panel"><h2>상세에서 제외(퇴원 표시)</h2><p>${r.excluded.map(e=>`<b>${esc(e.name)}</b> <span class="dev">${esc(e.reason)}</span>`).join(" · ")}</p></section>`:""}
-  <p class="foot">${esc(r.note||"")} · 기간 ${esc(r.period||"")}</p>`;
+  <p class="foot">자료: VetSync(처치·바이탈) · IntoLink(혈액검사·차트)</p>`;
   document.querySelectorAll("[data-f]").forEach(b=>b.onclick=()=>{state.filter=b.dataset.f;render();});
+  $("#doc").onchange=e=>{state.doc=e.target.value;render();};
   const q=$("#q"); q.oninput=()=>{state.q=q.value.trim(); const pos=q.selectionStart; render(); const n=$("#q"); n.focus(); try{n.setSelectionRange(pos,pos)}catch(e){}};
   $("#fold").onclick=()=>{const cs=[...document.querySelectorAll(".card")]; const anyOpen=cs.some(c=>c.open); cs.forEach(c=>c.open=!anyOpen);};
   document.querySelectorAll("[data-go]").forEach(tr=>tr.onclick=()=>{const el=document.getElementById(tr.dataset.go); if(el){el.open=true; el.scrollIntoView({behavior:"smooth",block:"start"}); history.replaceState(null,"","#"+tr.dataset.go);}});
@@ -317,7 +329,7 @@ function gate(msg){
     catch(e){ keys=null; btn.disabled=false; $("#gmsg").textContent = e.message==="badpw" ? "비밀번호가 맞지 않습니다." : "불러오기에 실패했습니다. 네트워크를 확인해 주세요."; } };
 }
 function start(){
-  const sel=$("#datesel"); sel.innerHTML = meta.reports.map(i=>`<option value="${esc(i.date)}">${esc(i.date)}</option>`).join("");
+  const sel=$("#datesel"); sel.innerHTML = meta.reports.map(i=>`<option value="${esc(i.date)}">${kdate(i.date)}</option>`).join("");
   sel.onchange=()=>load(sel.value);
   if(state.report && state.report.reportDate===meta.reports[0].date) render(); else load(meta.reports[0].date);
 }
