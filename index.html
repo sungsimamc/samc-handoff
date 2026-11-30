@@ -305,7 +305,7 @@ function renderNight(r){
       <div class="nbody"><div>${lines((e.timeline||[]).join("\n"))}${nts(e)}</div>${e.chart?`<div class="charts">${chart(e.chart)}</div>`:""}</div></article>`).join("");
   const quiet = (r.quiet||[]).filter(pass).map(q=>`<li><b>${esc(q.name)}</b>${q.dnr?' <span class="chip dnr">DNR</span>':""} <span class="u">${esc(q.doctor||"")}</span>${q.note?`<span class="qn">${esc(q.note)}</span>`:'<span class="qn u">특이사항 없음</span>'}${(q.notes||[]).map(n=>`<span class="qn qh">▸ ${esc(n)}</span>`).join("")}</li>`).join("");
   $("#app").innerHTML = `
-  ${r.sample?'<div class="panel sample">샘플 보고서입니다 — 11월 29일 밤 차트로 만든 예시이며, 매일 07시 자동 작성은 아직 켜져 있지 않습니다.</div>':""}
+  ${r.sample?'<div class="panel sample">샘플 보고서입니다 — 11월 29일 밤 차트로 만든 예시입니다. 12월 1일부터 매일 07시에 자동 작성됩니다.</div>':""}
   <div class="two">
     <section class="panel"><h2>밤사이 핵심</h2><ul class="alerts">${(r.headline||[]).map(h=>`<li style="color:var(--orange)"><span class="dot"></span><span style="color:var(--ink)">${esc(h)}</span></li>`).join("")}</ul></section>
     <section class="panel"><h2>오늘 아침 확인</h2>${lines((r.morning||[]).join("\n"),"todo")}</section>
