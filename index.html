@@ -66,6 +66,9 @@ button,select,input{font:inherit;color:inherit}
 .quiet{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:8px}
 .quiet li{background:var(--sunk);border-radius:8px;padding:8px 10px;display:flex;flex-wrap:wrap;gap:4px 6px;align-items:baseline;font-size:13.5px}
 .quiet .qn{flex-basis:100%;color:var(--ink)}
+.quiet .qh{color:var(--accent);font-size:12.5px}
+.hnote{margin-top:8px;background:var(--accent-soft);border-radius:8px;padding:8px 10px;font-size:13.5px}
+.hnote b{font-size:12px;letter-spacing:.04em;color:var(--accent)}
 .quiet .u,.ncard .u{color:var(--muted);font-size:12px}
 .brand img{flex:none;border-radius:6px;background:#fff;padding:1px}
 .asof{font-size:12.5px;color:var(--muted)}
@@ -294,12 +297,13 @@ function renderNight(r){
   const pass = x => !state.doc || x.doctor===state.doc;
   const dnr = x => x.dnr ? '<span class="chip dnr">DNR</span>' : "";
   const doc = x => x.doctor ? `<span class="chip doc">주치의 ${esc(x.doctor)}</span>` : "";
+  const nts = x => (x.notes||[]).length ? `<div class="hnote"><b>주의·인계</b>${lines(x.notes.join("\n"))}</div>` : "";
   const adm = (r.newAdmissions||[]).filter(pass).map(a=>`<article class="ncard new"><div class="c-head"><span class="chip red">야간 입원${a.time?` ${esc(a.time)}`:""}</span><h3>${esc(a.name)}</h3>${dnr(a)}<span class="chip doc big">익일 주치의 ${esc(a.doctor||"미정")}</span></div>
-      <div class="c-meta">${esc(a.meta||"")}</div><p class="c-snap">${esc(a.reason||"")}</p>${a.treatment?`<h4>응급·입원 처치</h4>${lines(a.treatment)}`:""}${a.current?`<h4>07시 상태</h4>${lines(a.current)}`:""}</article>`).join("");
+      <div class="c-meta">${esc(a.meta||"")}</div><p class="c-snap">${esc(a.reason||"")}</p>${a.treatment?`<h4>응급·입원 처치</h4>${lines(a.treatment)}`:""}${a.current?`<h4>07시 상태</h4>${lines(a.current)}`:""}${nts(a)}</article>`).join("");
   const ev = (r.events||[]).filter(pass).map(e=>`<article class="ncard ${e.priority}"><div class="c-head"><span class="chip ${e.priority==="watch"?"":e.priority}"><span class="dot"></span>${SEV[e.priority]||"주의"}</span><h3>${esc(e.name)}</h3>${dnr(e)}${doc(e)}</div>
       <div class="c-meta">${esc(e.meta||"")}</div><p class="c-snap">${esc(e.summary)}</p>
-      <div class="nbody">${lines((e.timeline||[]).join("\n"))}${e.chart?`<div class="charts">${chart(e.chart)}</div>`:""}</div></article>`).join("");
-  const quiet = (r.quiet||[]).filter(pass).map(q=>`<li><b>${esc(q.name)}</b>${q.dnr?' <span class="chip dnr">DNR</span>':""} <span class="u">${esc(q.doctor||"")}</span>${q.note?`<span class="qn">${esc(q.note)}</span>`:'<span class="qn u">특이사항 없음</span>'}</li>`).join("");
+      <div class="nbody"><div>${lines((e.timeline||[]).join("\n"))}${nts(e)}</div>${e.chart?`<div class="charts">${chart(e.chart)}</div>`:""}</div></article>`).join("");
+  const quiet = (r.quiet||[]).filter(pass).map(q=>`<li><b>${esc(q.name)}</b>${q.dnr?' <span class="chip dnr">DNR</span>':""} <span class="u">${esc(q.doctor||"")}</span>${q.note?`<span class="qn">${esc(q.note)}</span>`:'<span class="qn u">특이사항 없음</span>'}${(q.notes||[]).map(n=>`<span class="qn qh">▸ ${esc(n)}</span>`).join("")}</li>`).join("");
   $("#app").innerHTML = `
   ${r.sample?'<div class="panel sample">샘플 보고서입니다 — 11월 29일 밤 차트로 만든 예시이며, 매일 07시 자동 작성은 아직 켜져 있지 않습니다.</div>':""}
   <div class="two">
