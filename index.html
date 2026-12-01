@@ -206,6 +206,10 @@ th{font-size:12px;color:var(--muted);font-weight:500;white-space:nowrap}
 .mt td.ar{font-size:13px;color:var(--muted)} .mt td.ar.up{color:var(--hi)} .mt td.ar.down{color:var(--lo)}
 .ref{color:var(--muted);font-size:12px}
 .ncard .sec{margin-top:8px;max-width:560px}
+.ncard .nv2 .sec{max-width:none;margin-top:0}
+.nv2{display:flex;flex-direction:column;gap:14px;margin-top:6px}
+.tl2 li.warn{color:var(--orange);font-weight:700}
+.ncard .one{font-size:16px;font-weight:700;line-height:1.45;margin:2px 0 0;max-width:72ch}
 .src{font-size:12.5px;color:var(--muted)}
 .kv{margin:0;display:grid;grid-template-columns:auto 1fr;gap:5px 14px;font-size:14.5px}
 .kv dt{color:var(--muted);white-space:nowrap}
@@ -295,33 +299,42 @@ function labsBlock(labs){
   const ARW = {up:"▲", down:"▼"};
   return `<div class="sec"><h4>혈액검사 <small>${esc((labs.cols||[]).join(" → "))}</small></h4><div class="tbl-wrap"><table class="mt"><thead><tr><th>항목</th>${(labs.cols||[]).map(c=>`<th>${esc(c)}</th>`).join("")}${(labs.cols||[]).length>1?"<th></th>":""}<th>참고범위</th></tr></thead><tbody>${labs.rows.map(r=>`<tr><td>${esc(r.name)} <span class="ref">${esc(r.unit||"")}</span></td>${(r.values||[]).map(cell).join("")}${(labs.cols||[]).length>1?`<td class="ar ${r.dir==="up"?"up":r.dir==="down"?"down":""}">${ARW[r.dir]||(r.dir==="flat"?"–":"")}</td>`:""}<td class="ref">${esc(r.ref||"")}</td></tr>`).join("")}</tbody></table></div><div class="src">${esc(labs.note||"")}${labs.note?" · ":""}빨강 = 기준보다 높음 · 파랑 = 낮음${(labs.cols||[]).length>1?" · ▲▼ = 직전 대비":""}</div></div>`;
 }
-function card2(p, d){
-  const k = p.card, doc = doctorOf(p);
-  const code = /DNR/.test(p.meta) ? `<span class="chip dnr">DNR</span>` : (/CPR/.test(p.meta)?`<span class="chip">CPR</span>`:"");
+// Shared readable body for 12시 card v2 and 07시/21시 cards (2026-12-01: 모든 보고서 공통 가독성).
+// k = {moves[], vitals{}, labs{}, history[{k,v}], timeline[{t,v,warn}], course[{k,v,warn}], rx{}, conditional[], todo[{t,v}], titles?{course,todo}}
+function cardBody(k, d){
+  d = d || {};
   const ARW = {up:"▲", down:"▼", flat:""};
+  const T = k.titles || {};
   const moves = (k.moves||[]).map(m=>`<div class="mv ${esc(m.tone||"neutral")}"><span class="k">${esc(m.label)}</span><span class="v">${m.from!=null&&m.from!==""?`${esc(m.from)} → `:""}<span class="to">${esc(m.to)}</span></span><span class="why">${ARW[m.dir]||""} ${esc(m.note||"")}</span></div>`).join("");
   const vt = k.vitals && (k.vitals.rows||[]).length ? `<div class="sec"><h4>바이탈 <small>시간대별</small></h4><div class="tbl-wrap"><table class="mt"><thead><tr><th></th>${(k.vitals.cols||[]).map(c=>`<th>${esc(c)}</th>`).join("")}</tr></thead><tbody>${k.vitals.rows.map(r=>`<tr><td>${esc(r.label)} <span class="ref">${esc(r.unit||"")}</span></td>${(r.cells||[]).map(cell).join("")}</tr>`).join("")}</tbody></table></div>${k.vitals.note?`<div class="src">${esc(k.vitals.note)}</div>`:""}</div>` : "";
   const lb = labsBlock(k.labs);
-  const charts = (d.trendCharts||[]).map(chart).join("");
-  const course = (k.course||[]).length ? `<div class="sec"><h4>경과</h4><dl class="kv">${k.course.map(c=>`<dt>${esc(c.k)}</dt><dd${c.warn?' class="warn"':""}>${esc(c.v)}</dd>`).join("")}</dl></div>` : "";
-  const rx = k.rx && (k.rx.items||[]).length ? `<div class="sec"><h4>치료 ${k.rx.same?'<span class="same">어제와 같음</span>':""}${k.rx.changed?`<span class="chg">변경 ${k.rx.changed}</span>`:""}</h4><dl class="kv">${k.rx.items.map(i=>`<dt>${esc(i.k)}${i.t?` <span class="t">${esc(i.t)}</span>`:""}</dt><dd>${esc(i.v)}${i.change?` <span class="chg">변경</span> ${esc(i.change)}`:""}</dd>`).join("")}</dl></div>` : "";
+  const charts = (d.trendCharts||[]).map(chart).join("") + (d.chart ? chart(d.chart) : "");
+  const kv = (title, list) => (list||[]).length ? `<div class="sec"><h4>${title}</h4><dl class="kv">${list.map(c=>`<dt>${esc(c.k)}</dt><dd${c.warn?' class="warn"':""}>${esc(c.v)}</dd>`).join("")}</dl></div>` : "";
+  const hist = kv(T.history||"내원 경위·검사 소견", k.history);
+  const tl = (k.timeline||[]).length ? `<div class="sec"><h4>${esc(T.timeline||"시간순 경과")}</h4><ul class="tdl tl2">${k.timeline.map(t=>`<li class="tm">${esc(t.t||"")}</li><li${t.warn?' class="warn"':""}>${esc(t.v)}</li>`).join("")}</ul></div>` : "";
+  const course = kv(T.course||"경과", k.course);
+  const rx = k.rx && (k.rx.items||[]).length ? `<div class="sec"><h4>${esc(T.rx||"치료")} ${k.rx.same?'<span class="same">어제와 같음</span>':""}${k.rx.changed?`<span class="chg">변경 ${k.rx.changed}</span>`:""}</h4><dl class="kv">${k.rx.items.map(i=>`<dt>${esc(i.k)}${i.t?` <span class="t">${esc(i.t)}</span>`:""}</dt><dd>${esc(i.v)}${i.change?` <span class="chg">변경</span> ${esc(i.change)}`:""}</dd>`).join("")}</dl></div>` : "";
   const cond = (k.conditional||[]).length ? `<div class="cond"><b>주치의 조건부 지시</b>${k.conditional.map(c=>`<span>${esc(c)}</span>`).join("")}</div>` : "";
-  const todo = (k.todo||[]).length ? `<div class="sec"><h4>다음 근무자 확인</h4><ul class="tdl">${k.todo.map(t=>`<li class="tm">${esc(t.t||"")}</li><li class="bx">${esc(t.v)}</li>`).join("")}</ul></div>` : "";
+  const todo = (k.todo||[]).length ? `<div class="sec"><h4>${esc(T.todo||"다음 근무자 확인")}</h4><ul class="tdl">${k.todo.map(t=>`<li class="tm">${esc(t.t||"")}</li><li class="bx">${esc(t.v)}</li>`).join("")}</ul></div>` : "";
   const c = d.consultation;
   const consult = c ? `<div class="sec"><h4>상담·결정</h4><div class="consult"><div class="who">${esc(c.recordedAt||"")} · ${esc(c.doctor||"")} · ${esc(c.source||"")}</div><p>${esc(c.summary)}</p>${(c.decisions||[]).length?lines(c.decisions.join("\n")):""}</div></div>` : "";
+  return `${moves?`<div class="moves" aria-label="직전 대비 핵심 변화">${moves}</div>`:""}
+    ${hist}
+    ${vt||lb?`<div class="g2">${vt}${lb}</div>`:""}
+    ${charts?`<div class="charts">${charts}</div>`:""}
+    ${tl}
+    ${course||rx?`<div class="g2">${course}${rx}</div>`:""}
+    ${cond}${todo}${consult}`;
+}
+function card2(p, d){
+  const k = p.card, doc = doctorOf(p);
+  const code = /DNR/.test(p.meta) ? `<span class="chip dnr">DNR</span>` : (/CPR/.test(p.meta)?`<span class="chip">CPR</span>`:"");
   return `<details class="card v2 ${p.priority}" id="${slug(p.name)}" data-pr="${p.priority}" data-name="${esc(p.name)}" open>
   <summary><div class="c-head"><span class="chip ${p.priority}"><span class="dot"></span>${PR[p.priority]||p.priority}</span><h3>${esc(p.name)}</h3>${doc?`<span class="chip doc">주치의 ${esc(doc)}</span>`:""}${k.subDoctor?`<span class="chip">부 ${esc(k.subDoctor)}</span>`:""}${code}</div>
   <div class="facts-line">${esc(k.facts||"")}${k.dx?` · <b>${esc(k.dx)}</b>`:""}</div>
   <p class="one">${esc(p.snapshot)}</p></summary>
-  <div class="c-body">
-    ${moves?`<div class="moves" aria-label="직전 대비 핵심 변화">${moves}</div>`:""}
-    ${vt||lb?`<div class="g2">${vt}${lb}</div>`:""}
-    ${charts?`<div class="charts">${charts}</div>`:""}
-    ${course||rx?`<div class="g2">${course}${rx}</div>`:""}
-    ${cond}${todo}${consult}
-  </div></details>`;
+  <div class="c-body">${cardBody(k, d)}</div></details>`;
 }
-
 function card(p, d){
   d = d || {};
   if (p.card) return card2(p, d);
@@ -371,8 +384,8 @@ const SEV = {red:"긴급", orange:"주의", watch:"관찰"};
 function renderNight(r){
   // 07시 야간(reportType night) and 21시 저녁(reportType evening) share this layout; only wording differs.
   const EV = r.reportType === "evening";
-  const L = EV ? {tag:"21시 저녁", rec:"기록", now:"21시 입원", nw:"12시 이후 신규", key:"오늘 오후 핵심", todo:"오늘 밤 확인 (22시 근무)", adm:"12시 이후 신규 입원", admSub:"12–21시 내원 후 입원", chipAdm:"신규 입원", doc:"주치의", stat:"21시 상태", evt:"오후 특이사항", quietSub:"12–21시 바이탈·처치 특이사항 없음", noAdm:"12시 이후 신규 입원 없음"}
-               : {tag:"07시 야간", rec:"야간 기록", now:"07시 입원", nw:"야간 신규", key:"밤사이 핵심", todo:"오늘 아침 확인", adm:"야간 신규 입원", admSub:"22–07시 내원 후 입원", chipAdm:"야간 입원", doc:"익일 주치의", stat:"07시 상태", evt:"밤사이 특이사항", quietSub:"야간 바이탈·처치 정상 범위", noAdm:"야간 신규 입원 없음"};
+  const L = EV ? {tag:"21시 저녁", rec:"기록", now:"21시 입원", nw:"12시 이후 신규", key:"오늘 오후 핵심", todo:"오늘 밤 확인 (22시 근무)", adm:"12시 이후 신규 입원", admSub:"12–21시 내원 후 입원", chipAdm:"신규 입원", doc:"주치의", stat:"21시 상태", todoCard:"오늘 밤 확인", evt:"오후 특이사항", quietSub:"12–21시 바이탈·처치 특이사항 없음", noAdm:"12시 이후 신규 입원 없음"}
+               : {tag:"07시 야간", rec:"야간 기록", now:"07시 입원", nw:"야간 신규", key:"밤사이 핵심", todo:"오늘 아침 확인", adm:"야간 신규 입원", admSub:"22–07시 내원 후 입원", chipAdm:"야간 입원", doc:"익일 주치의", stat:"07시 상태", todoCard:"아침 근무자 확인", evt:"밤사이 특이사항", quietSub:"야간 바이탈·처치 정상 범위", noAdm:"야간 신규 입원 없음"};
   $("#t-date").innerHTML = `${kdate(r.reportDate)} <small class="slot-tag">${L.tag}</small>`;
   $("#asof").innerHTML = `${L.rec} <span class="num">${esc(r.period||"")}</span>${r.sample?' · <b>샘플</b>':''}`;
   const c = r.counts||{};
@@ -384,9 +397,14 @@ function renderNight(r){
   const dnr = x => x.dnr ? '<span class="chip dnr">DNR</span>' : "";
   const doc = x => x.doctor ? `<span class="chip doc">주치의 ${esc(x.doctor)}</span>` : "";
   const nts = x => (x.notes||[]).length ? `<div class="hnote"><b>주의·인계</b>${lines(x.notes.join("\n"))}</div>` : "";
-  const adm = (r.newAdmissions||[]).filter(pass).map(a=>`<article class="ncard new"><div class="c-head"><span class="chip red">${L.chipAdm}${a.time?` ${esc(a.time)}`:""}</span><h3>${esc(a.name)}</h3>${dnr(a)}<span class="chip doc big">${L.doc} ${esc(a.doctor||"미정")}</span></div>
+  // card (2026-12-01 가독성 형식) 있으면 공통 본문, 없으면 예전 줄글 형식
+  const admCard = a => `<article class="ncard new"><div class="c-head"><span class="chip red">${L.chipAdm}${a.time?` ${esc(a.time)}`:""}</span><h3>${esc(a.name)}</h3>${dnr(a)}<span class="chip doc big">${L.doc} ${esc(a.doctor||"미정")}</span></div>
+      <div class="c-meta">${esc(a.card.facts||a.meta||"")}${a.card.dx?` · <b>${esc(a.card.dx)}</b>`:""}</div><p class="one">${esc(a.reason||"")}</p><div class="nv2">${cardBody(Object.assign({titles:{todo:L.todoCard}}, a.card), {})}</div>${nts(a)}</article>`;
+  const evCard = e => `<article class="ncard ${e.priority}"><div class="c-head"><span class="chip ${e.priority==="watch"?"":e.priority}"><span class="dot"></span>${SEV[e.priority]||"주의"}</span><h3>${esc(e.name)}</h3>${dnr(e)}${doc(e)}</div>
+      <div class="c-meta">${esc(e.card.facts||e.meta||"")}${e.card.dx?` · <b>${esc(e.card.dx)}</b>`:""}</div><p class="one">${esc(e.summary)}</p><div class="nv2">${cardBody(Object.assign({titles:{todo:L.todoCard}}, e.card), {chart:e.chart})}</div>${nts(e)}</article>`;
+  const adm = (r.newAdmissions||[]).filter(pass).map(a=> a.card ? admCard(a) : `<article class="ncard new"><div class="c-head"><span class="chip red">${L.chipAdm}${a.time?` ${esc(a.time)}`:""}</span><h3>${esc(a.name)}</h3>${dnr(a)}<span class="chip doc big">${L.doc} ${esc(a.doctor||"미정")}</span></div>
       <div class="c-meta">${esc(a.meta||"")}</div><p class="c-snap">${esc(a.reason||"")}</p>${a.history?`<h4>내원 경위·검사 소견</h4>${lines(a.history)}`:""}${a.treatment?`<h4>응급·입원 처치</h4>${lines(a.treatment)}`:""}${a.current?`<h4>${L.stat}</h4>${lines(a.current)}`:""}${labsBlock(a.labs)}${a.plan?`<h4>계획</h4>${lines(a.plan)}`:""}${nts(a)}</article>`).join("");
-  const ev = (r.events||[]).filter(pass).map(e=>`<article class="ncard ${e.priority}"><div class="c-head"><span class="chip ${e.priority==="watch"?"":e.priority}"><span class="dot"></span>${SEV[e.priority]||"주의"}</span><h3>${esc(e.name)}</h3>${dnr(e)}${doc(e)}</div>
+  const ev = (r.events||[]).filter(pass).map(e=> e.card ? evCard(e) : `<article class="ncard ${e.priority}"><div class="c-head"><span class="chip ${e.priority==="watch"?"":e.priority}"><span class="dot"></span>${SEV[e.priority]||"주의"}</span><h3>${esc(e.name)}</h3>${dnr(e)}${doc(e)}</div>
       <div class="c-meta">${esc(e.meta||"")}</div><p class="c-snap">${esc(e.summary)}</p>
       <div class="nbody"><div>${lines((e.timeline||[]).join("\n"))}${nts(e)}</div>${e.chart?`<div class="charts">${chart(e.chart)}</div>`:""}</div>${labsBlock(e.labs)}</article>`).join("");
   const quiet = (r.quiet||[]).filter(pass).map(q=>`<li><b>${esc(q.name)}</b>${q.dnr?' <span class="chip dnr">DNR</span>':""} <span class="u">${esc(q.doctor||"")}</span>${q.note?`<span class="qn">${esc(q.note)}</span>`:'<span class="qn u">특이사항 없음</span>'}${(q.notes||[]).map(n=>`<span class="qn qh">▸ ${esc(n)}</span>`).join("")}</li>`).join("");
