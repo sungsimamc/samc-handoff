@@ -205,6 +205,7 @@ th{font-size:12px;color:var(--muted);font-weight:500;white-space:nowrap}
 .mt td.tx{font-family:var(--f-body);font-size:13px;color:var(--muted)}
 .mt td.ar{font-size:13px;color:var(--muted)} .mt td.ar.up{color:var(--hi)} .mt td.ar.down{color:var(--lo)}
 .ref{color:var(--muted);font-size:12px}
+.ncard .sec{margin-top:8px;max-width:560px}
 .src{font-size:12.5px;color:var(--muted)}
 .kv{margin:0;display:grid;grid-template-columns:auto 1fr;gap:5px 14px;font-size:14.5px}
 .kv dt{color:var(--muted);white-space:nowrap}
@@ -225,7 +226,7 @@ th{font-size:12px;color:var(--muted);font-weight:500;white-space:nowrap}
 <div class="top"><div class="top-in">
   <h1 class="brand"><img src="logo-mark.png" width="30" height="30" alt="성심동물메디컬센터">입원환자 인계 <span id="t-date">—</span></h1>
   <div class="date-pick"><label for="datesel">날짜</label><select id="datesel"></select>
-    <div class="seg slot" role="group" aria-label="보고서 종류"><button type="button" data-slot="07">07시 야간</button><button type="button" data-slot="12">12시 정오</button></div></div>
+    <div class="seg slot" role="group" aria-label="보고서 종류"><button type="button" data-slot="07">07시 야간</button><button type="button" data-slot="12">12시 정오</button><button type="button" data-slot="21">21시 저녁</button></div></div>
   <div class="asof" id="asof"></div>
   <div class="tally" id="tally"></div>
 </div></div>
@@ -288,13 +289,19 @@ function labTable(list){
 // schema 1.3 card: p.card = {facts, dx, subDoctor, moves[], vitals{cols,rows,note}, labs{cols,rows,note}, course[], rx{same,changed,items[]}, conditional[], todo[]}
 function cell(c){ if(c==null||c==="") return `<td class="v">—</td>`; if(typeof c!=="object") return `<td class="v">${esc(c)}</td>`;
   return `<td class="${c.text?"tx":"v"} ${c.flag==="hi"?"hi":c.flag==="lo"?"lo":""}">${esc(c.v??"—")}</td>`; }
+// labs = {cols:[검사일…], rows:[{name,unit,values:[…],dir,ref}], note} — used by 12시 card v2 and 21시 신규 입원·특이사항
+function labsBlock(labs){
+  if(!labs || !(labs.rows||[]).length) return "";
+  const ARW = {up:"▲", down:"▼"};
+  return `<div class="sec"><h4>혈액검사 <small>${esc((labs.cols||[]).join(" → "))}</small></h4><div class="tbl-wrap"><table class="mt"><thead><tr><th>항목</th>${(labs.cols||[]).map(c=>`<th>${esc(c)}</th>`).join("")}${(labs.cols||[]).length>1?"<th></th>":""}<th>참고범위</th></tr></thead><tbody>${labs.rows.map(r=>`<tr><td>${esc(r.name)} <span class="ref">${esc(r.unit||"")}</span></td>${(r.values||[]).map(cell).join("")}${(labs.cols||[]).length>1?`<td class="ar ${r.dir==="up"?"up":r.dir==="down"?"down":""}">${ARW[r.dir]||(r.dir==="flat"?"–":"")}</td>`:""}<td class="ref">${esc(r.ref||"")}</td></tr>`).join("")}</tbody></table></div><div class="src">${esc(labs.note||"")}${labs.note?" · ":""}빨강 = 기준보다 높음 · 파랑 = 낮음${(labs.cols||[]).length>1?" · ▲▼ = 직전 대비":""}</div></div>`;
+}
 function card2(p, d){
   const k = p.card, doc = doctorOf(p);
   const code = /DNR/.test(p.meta) ? `<span class="chip dnr">DNR</span>` : (/CPR/.test(p.meta)?`<span class="chip">CPR</span>`:"");
   const ARW = {up:"▲", down:"▼", flat:""};
   const moves = (k.moves||[]).map(m=>`<div class="mv ${esc(m.tone||"neutral")}"><span class="k">${esc(m.label)}</span><span class="v">${m.from!=null&&m.from!==""?`${esc(m.from)} → `:""}<span class="to">${esc(m.to)}</span></span><span class="why">${ARW[m.dir]||""} ${esc(m.note||"")}</span></div>`).join("");
   const vt = k.vitals && (k.vitals.rows||[]).length ? `<div class="sec"><h4>바이탈 <small>시간대별</small></h4><div class="tbl-wrap"><table class="mt"><thead><tr><th></th>${(k.vitals.cols||[]).map(c=>`<th>${esc(c)}</th>`).join("")}</tr></thead><tbody>${k.vitals.rows.map(r=>`<tr><td>${esc(r.label)} <span class="ref">${esc(r.unit||"")}</span></td>${(r.cells||[]).map(cell).join("")}</tr>`).join("")}</tbody></table></div>${k.vitals.note?`<div class="src">${esc(k.vitals.note)}</div>`:""}</div>` : "";
-  const lb = k.labs && (k.labs.rows||[]).length ? `<div class="sec"><h4>혈액검사 <small>${esc((k.labs.cols||[]).join(" → "))}</small></h4><div class="tbl-wrap"><table class="mt"><thead><tr><th>항목</th>${(k.labs.cols||[]).map(c=>`<th>${esc(c)}</th>`).join("")}<th></th><th>참고범위</th></tr></thead><tbody>${k.labs.rows.map(r=>`<tr><td>${esc(r.name)} <span class="ref">${esc(r.unit||"")}</span></td>${(r.values||[]).map(cell).join("")}<td class="ar ${r.dir==="up"?"up":r.dir==="down"?"down":""}">${ARW[r.dir]||(r.dir==="flat"?"–":"")}</td><td class="ref">${esc(r.ref||"")}</td></tr>`).join("")}</tbody></table></div><div class="src">${esc(k.labs.note||"")}${k.labs.note?" · ":""}빨강 = 기준보다 높음 · 파랑 = 낮음 · ▲▼ = 직전 대비</div></div>` : "";
+  const lb = labsBlock(k.labs);
   const charts = (d.trendCharts||[]).map(chart).join("");
   const course = (k.course||[]).length ? `<div class="sec"><h4>경과</h4><dl class="kv">${k.course.map(c=>`<dt>${esc(c.k)}</dt><dd${c.warn?' class="warn"':""}>${esc(c.v)}</dd>`).join("")}</dl></div>` : "";
   const rx = k.rx && (k.rx.items||[]).length ? `<div class="sec"><h4>치료 ${k.rx.same?'<span class="same">어제와 같음</span>':""}${k.rx.changed?`<span class="chg">변경 ${k.rx.changed}</span>`:""}</h4><dl class="kv">${k.rx.items.map(i=>`<dt>${esc(i.k)}${i.t?` <span class="t">${esc(i.t)}</span>`:""}</dt><dd>${esc(i.v)}${i.change?` <span class="chg">변경</span> ${esc(i.change)}`:""}</dd>`).join("")}</dl></div>` : "";
@@ -349,22 +356,27 @@ function timeline(r){
   return `<section class="panel"><h2>오늘 남은 처치 시간표 <small>차트 예정 칸 기준 · 시행 여부는 VetSync 확인</small></h2><div class="tl">${keys.map(k=>`<div class="tl-col"><h3>${esc(k)}${/^\d/.test(k)?"시":""}</h3><ul>${by[k].map(i=>`<li><b>${esc(i.who)}</b> ${esc(i.what)}</li>`).join("")}</ul></div>`).join("")}</div></section>`;
 }
 
+const slotOf = r => r.reportSlot || (r.reportType==="night" ? "07" : r.reportType==="evening" ? "21" : "12");
 function render(){
   const r = state.report; if(!r) return;
-  const night = r.reportType === "night";
+  const slot = slotOf(r);
   document.querySelectorAll("[data-slot]").forEach(b=>{ const has = (meta.reports||[]).some(e=>e.date===r.reportDate && e.slot===b.dataset.slot);
-    b.disabled = !has; b.setAttribute("aria-pressed", String(b.dataset.slot===(night?"07":"12"))); b.title = has ? "" : "이 날짜의 보고서가 아직 없습니다"; });
+    b.disabled = !has; b.setAttribute("aria-pressed", String(b.dataset.slot===slot)); b.title = has ? "" : "이 날짜의 보고서가 아직 없습니다"; });
   const sel=$("#datesel"); if(sel.value!==r.reportDate) sel.value=r.reportDate;
-  if (night) return renderNight(r);
+  if (r.reportType === "night" || r.reportType === "evening") return renderNight(r);
   renderDay(r);
 }
 
 const SEV = {red:"긴급", orange:"주의", watch:"관찰"};
 function renderNight(r){
-  $("#t-date").innerHTML = `${kdate(r.reportDate)} <small class="slot-tag">07시 야간</small>`;
-  $("#asof").innerHTML = `야간 기록 <span class="num">${esc(r.period||"")}</span>${r.sample?' · <b>샘플</b>':''}`;
+  // 07시 야간(reportType night) and 21시 저녁(reportType evening) share this layout; only wording differs.
+  const EV = r.reportType === "evening";
+  const L = EV ? {tag:"21시 저녁", rec:"기록", now:"21시 입원", nw:"12시 이후 신규", key:"오늘 오후 핵심", todo:"오늘 밤 확인 (22시 근무)", adm:"12시 이후 신규 입원", admSub:"12–21시 내원 후 입원", chipAdm:"신규 입원", doc:"주치의", stat:"21시 상태", evt:"오후 특이사항", quietSub:"12–21시 바이탈·처치 특이사항 없음", noAdm:"12시 이후 신규 입원 없음"}
+               : {tag:"07시 야간", rec:"야간 기록", now:"07시 입원", nw:"야간 신규", key:"밤사이 핵심", todo:"오늘 아침 확인", adm:"야간 신규 입원", admSub:"22–07시 내원 후 입원", chipAdm:"야간 입원", doc:"익일 주치의", stat:"07시 상태", evt:"밤사이 특이사항", quietSub:"야간 바이탈·처치 정상 범위", noAdm:"야간 신규 입원 없음"};
+  $("#t-date").innerHTML = `${kdate(r.reportDate)} <small class="slot-tag">${L.tag}</small>`;
+  $("#asof").innerHTML = `${L.rec} <span class="num">${esc(r.period||"")}</span>${r.sample?' · <b>샘플</b>':''}`;
   const c = r.counts||{};
-  $("#tally").innerHTML = `<span class="chip">07시 입원 <b>${r.total}</b></span><span class="chip ${c.newAdmissions?"red":""}">야간 신규 <b>${c.newAdmissions||0}</b></span><span class="chip orange"><span class="dot"></span>특이사항 <b>${c.events||0}</b></span><span class="chip green"><span class="dot"></span>변화 없음 <b>${c.quiet||0}</b></span>`;
+  $("#tally").innerHTML = `<span class="chip">${L.now} <b>${r.total}</b></span><span class="chip ${c.newAdmissions?"red":""}">${L.nw} <b>${c.newAdmissions||0}</b></span><span class="chip orange"><span class="dot"></span>특이사항 <b>${c.events||0}</b></span><span class="chip green"><span class="dot"></span>변화 없음 <b>${c.quiet||0}</b></span>`;
   const all = [...(r.newAdmissions||[]), ...(r.events||[]), ...(r.quiet||[])];
   const docs = [...new Set(all.map(x=>x.doctor).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"ko"));
   if (state.doc && !docs.includes(state.doc)) state.doc = "";
@@ -372,22 +384,22 @@ function renderNight(r){
   const dnr = x => x.dnr ? '<span class="chip dnr">DNR</span>' : "";
   const doc = x => x.doctor ? `<span class="chip doc">주치의 ${esc(x.doctor)}</span>` : "";
   const nts = x => (x.notes||[]).length ? `<div class="hnote"><b>주의·인계</b>${lines(x.notes.join("\n"))}</div>` : "";
-  const adm = (r.newAdmissions||[]).filter(pass).map(a=>`<article class="ncard new"><div class="c-head"><span class="chip red">야간 입원${a.time?` ${esc(a.time)}`:""}</span><h3>${esc(a.name)}</h3>${dnr(a)}<span class="chip doc big">익일 주치의 ${esc(a.doctor||"미정")}</span></div>
-      <div class="c-meta">${esc(a.meta||"")}</div><p class="c-snap">${esc(a.reason||"")}</p>${a.treatment?`<h4>응급·입원 처치</h4>${lines(a.treatment)}`:""}${a.current?`<h4>07시 상태</h4>${lines(a.current)}`:""}${nts(a)}</article>`).join("");
+  const adm = (r.newAdmissions||[]).filter(pass).map(a=>`<article class="ncard new"><div class="c-head"><span class="chip red">${L.chipAdm}${a.time?` ${esc(a.time)}`:""}</span><h3>${esc(a.name)}</h3>${dnr(a)}<span class="chip doc big">${L.doc} ${esc(a.doctor||"미정")}</span></div>
+      <div class="c-meta">${esc(a.meta||"")}</div><p class="c-snap">${esc(a.reason||"")}</p>${a.history?`<h4>내원 경위·검사 소견</h4>${lines(a.history)}`:""}${a.treatment?`<h4>응급·입원 처치</h4>${lines(a.treatment)}`:""}${a.current?`<h4>${L.stat}</h4>${lines(a.current)}`:""}${labsBlock(a.labs)}${a.plan?`<h4>계획</h4>${lines(a.plan)}`:""}${nts(a)}</article>`).join("");
   const ev = (r.events||[]).filter(pass).map(e=>`<article class="ncard ${e.priority}"><div class="c-head"><span class="chip ${e.priority==="watch"?"":e.priority}"><span class="dot"></span>${SEV[e.priority]||"주의"}</span><h3>${esc(e.name)}</h3>${dnr(e)}${doc(e)}</div>
       <div class="c-meta">${esc(e.meta||"")}</div><p class="c-snap">${esc(e.summary)}</p>
-      <div class="nbody"><div>${lines((e.timeline||[]).join("\n"))}${nts(e)}</div>${e.chart?`<div class="charts">${chart(e.chart)}</div>`:""}</div></article>`).join("");
+      <div class="nbody"><div>${lines((e.timeline||[]).join("\n"))}${nts(e)}</div>${e.chart?`<div class="charts">${chart(e.chart)}</div>`:""}</div>${labsBlock(e.labs)}</article>`).join("");
   const quiet = (r.quiet||[]).filter(pass).map(q=>`<li><b>${esc(q.name)}</b>${q.dnr?' <span class="chip dnr">DNR</span>':""} <span class="u">${esc(q.doctor||"")}</span>${q.note?`<span class="qn">${esc(q.note)}</span>`:'<span class="qn u">특이사항 없음</span>'}${(q.notes||[]).map(n=>`<span class="qn qh">▸ ${esc(n)}</span>`).join("")}</li>`).join("");
   $("#app").innerHTML = `
   ${r.sample?'<div class="panel sample">샘플 보고서입니다 — 11월 29일 밤 차트로 만든 예시입니다. 12월 1일부터 매일 07시에 자동 작성됩니다.</div>':""}
   <div class="two">
-    <section class="panel"><h2>밤사이 핵심</h2><ul class="alerts">${(r.headline||[]).map(h=>`<li style="color:var(--orange)"><span class="dot"></span><span style="color:var(--ink)">${esc(h)}</span></li>`).join("")}</ul></section>
-    <section class="panel"><h2>오늘 아침 확인</h2>${lines((r.morning||[]).join("\n"),"todo")}</section>
+    <section class="panel"><h2>${L.key}</h2><ul class="alerts">${(r.headline||[]).map(h=>`<li style="color:var(--orange)"><span class="dot"></span><span style="color:var(--ink)">${esc(h)}</span></li>`).join("")}</ul></section>
+    <section class="panel"><h2>${L.todo}</h2>${lines((r.morning||r.tonight||[]).join("\n"),"todo")}</section>
   </div>
   <div class="tools"><select id="doc" aria-label="주치의 필터"><option value="">주치의 전체</option>${docs.map(d=>`<option value="${esc(d)}" ${state.doc===d?"selected":""}>${esc(d)} (${all.filter(x=>x.doctor===d).length})</option>`).join("")}</select></div>
-  <section class="panel"><h2>야간 신규 입원 <small>22–07시 내원 후 입원</small></h2>${adm || '<p class="empty">야간 신규 입원 없음</p>'}</section>
-  <section class="nlist"><h2 class="sec">밤사이 특이사항</h2>${ev || '<div class="panel empty">특이사항 있는 환자가 없습니다.</div>'}</section>
-  <section class="panel"><h2>특이사항 없음 <small>야간 바이탈·처치 정상 범위</small></h2><ul class="quiet">${quiet || '<li class="empty">해당 없음</li>'}</ul></section>
+  <section class="panel"><h2>${L.adm} <small>${L.admSub}</small></h2>${adm || `<p class="empty">${L.noAdm}</p>`}</section>
+  <section class="nlist"><h2 class="sec">${L.evt}</h2>${ev || '<div class="panel empty">특이사항 있는 환자가 없습니다.</div>'}</section>
+  <section class="panel"><h2>특이사항 없음 <small>${L.quietSub}</small></h2><ul class="quiet">${quiet || '<li class="empty">해당 없음</li>'}</ul></section>
   <p class="foot">${esc(r.note||"")}</p>`;
   $("#doc").onchange=e=>{state.doc=e.target.value;render();};
 }
@@ -480,11 +492,11 @@ function gate(msg){
 function start(){
   const dates = [...new Set(meta.reports.map(e=>e.date))];
   const sel=$("#datesel"); sel.innerHTML = dates.map(d=>`<option value="${esc(d)}">${kdate(d)}</option>`).join("");
-  sel.onchange=()=>{ const cur = state.report && state.report.reportType==="night" ? "07" : "12";
+  sel.onchange=()=>{ const cur = state.report ? slotOf(state.report) : "12";
     const e = meta.reports.find(x=>x.date===sel.value && x.slot===cur) || meta.reports.find(x=>x.date===sel.value); if(e) load(e); };
   document.querySelectorAll("[data-slot]").forEach(b=>b.onclick=()=>{ const e = meta.reports.find(x=>x.date===sel.value && x.slot===b.dataset.slot); if(e) load(e); });
   const first = meta.reports[0];
-  if(state.report && state.report.reportDate===first.date && (state.report.reportType==="night"?"07":"12")===first.slot) render(); else load(first);
+  if(state.report && state.report.reportDate===first.date && slotOf(state.report)===first.slot) render(); else load(first);
 }
 (async function init(){
   if(!window.crypto || !crypto.subtle){ $("#app").innerHTML = `<div class="err">이 브라우저에서는 열 수 없습니다. Chrome·Safari 최신 버전으로 열어 주세요.</div>`; return; }
