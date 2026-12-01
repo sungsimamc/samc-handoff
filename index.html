@@ -177,6 +177,49 @@ th{font-size:12px;color:var(--muted);font-weight:500;white-space:nowrap}
 .gate button:disabled{opacity:.6}
 .err{background:var(--red-soft);color:var(--red);padding:12px 14px;border-radius:8px}
 @media (prefers-reduced-motion:no-preference){.card{transition:box-shadow .15s}.card:target{box-shadow:0 0 0 3px var(--accent)}}
+
+/* ---- card v2 (schema 1.3, 2026-12-01 가독성 개선): 한 문장 → 변화 카드 → 표(바이탈·혈검) → 항목별 경과 → 치료 → 조건부 지시 → 시간순 확인 ---- */
+.card.v2>summary{gap:8px}
+.card.v2 .c-head h3{font-size:20px;letter-spacing:-.01em}
+.v2 .facts-line{font-size:13px;color:var(--muted)}
+.v2 .facts-line b{color:var(--ink);font-weight:500}
+.v2 .one{font-size:16.5px;font-weight:700;line-height:1.45;margin:0;max-width:72ch}
+.v2 .c-body{display:flex;flex-direction:column;gap:16px;padding:0 18px 18px}
+.moves{display:flex;flex-wrap:wrap;gap:8px}
+.mv{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:10px;padding:6px 12px;min-width:118px}
+.mv .k{font-size:12px;color:var(--muted)}
+.mv .v{font-family:var(--f-mono);font-size:15px;white-space:nowrap}
+.mv .to{font-weight:700}
+.mv.bad .to,.mv.bad .why{color:var(--hi)} .mv.good .to,.mv.good .why{color:var(--green)} .mv.neutral .to{color:var(--ink)}
+.mv .why{font-size:12px;color:var(--muted)}
+.g2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px 24px}
+@media (max-width:760px){.g2{grid-template-columns:1fr}}
+.sec{display:flex;flex-direction:column;gap:6px;min-width:0}
+.sec h4{margin:0;font-size:12.5px;color:var(--muted);letter-spacing:.06em;font-weight:700;display:flex;flex-wrap:wrap;gap:6px 8px;align-items:baseline}
+.sec h4 small{font-weight:400;letter-spacing:0}
+.mt th,.mt td{padding:5px 8px;text-align:right;white-space:nowrap;font-size:14px}
+.mt th{font-size:12px}
+.mt th:first-child,.mt td:first-child{text-align:left}
+.mt td.v{font-family:var(--f-mono)}
+.mt td.hi{color:var(--hi);font-weight:700} .mt td.lo{color:var(--lo);font-weight:700}
+.mt td.tx{font-family:var(--f-body);font-size:13px;color:var(--muted)}
+.mt td.ar{font-size:13px;color:var(--muted)} .mt td.ar.up{color:var(--hi)} .mt td.ar.down{color:var(--lo)}
+.ref{color:var(--muted);font-size:12px}
+.src{font-size:12.5px;color:var(--muted)}
+.kv{margin:0;display:grid;grid-template-columns:auto 1fr;gap:5px 14px;font-size:14.5px}
+.kv dt{color:var(--muted);white-space:nowrap}
+.kv dd{margin:0}
+.kv .t{font-family:var(--f-mono);font-size:12.5px;color:var(--muted)}
+.kv .warn{color:var(--orange);font-weight:700}
+.same{font-size:12px;background:var(--sunk);border-radius:6px;padding:0 6px;color:var(--muted);font-weight:500;letter-spacing:0}
+.chg{font-size:12px;background:var(--orange-soft);color:var(--orange);border-radius:6px;padding:0 6px;font-weight:700;letter-spacing:0}
+.cond{background:var(--accent-soft);border-radius:8px;padding:10px 12px;font-size:14px;display:flex;flex-direction:column;gap:4px}
+.cond b{color:var(--accent);font-size:12.5px;letter-spacing:.04em}
+.tdl{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:auto 1fr;gap:6px 12px;font-size:14.5px}
+.tdl .tm{font-family:var(--f-mono);font-size:13px;color:var(--accent);font-weight:500;padding-top:1px;white-space:nowrap}
+.tdl .bx{display:flex;gap:8px;align-items:baseline}
+.tdl .bx::before{content:"";flex:none;width:9px;height:9px;border:1.5px solid var(--accent);border-radius:2px;transform:translateY(1px)}
+@media (max-width:420px){.mt th,.mt td{padding:5px 4px;font-size:13px} .mv{min-width:0;flex:1 1 40%} .card>summary,.v2 .c-body{padding-left:14px;padding-right:14px}}
 </style>
 
 <div class="top"><div class="top-in">
@@ -242,8 +285,39 @@ function labTable(list){
   return `<div class="tbl-wrap"><table class="labs"><thead><tr><th>항목</th><th>값</th><th>이전</th><th>참고범위</th></tr></thead><tbody>${rows}</tbody></table></div>`;
 }
 
+// schema 1.3 card: p.card = {facts, dx, subDoctor, moves[], vitals{cols,rows,note}, labs{cols,rows,note}, course[], rx{same,changed,items[]}, conditional[], todo[]}
+function cell(c){ if(c==null||c==="") return `<td class="v">—</td>`; if(typeof c!=="object") return `<td class="v">${esc(c)}</td>`;
+  return `<td class="${c.text?"tx":"v"} ${c.flag==="hi"?"hi":c.flag==="lo"?"lo":""}">${esc(c.v??"—")}</td>`; }
+function card2(p, d){
+  const k = p.card, doc = doctorOf(p);
+  const code = /DNR/.test(p.meta) ? `<span class="chip dnr">DNR</span>` : (/CPR/.test(p.meta)?`<span class="chip">CPR</span>`:"");
+  const ARW = {up:"▲", down:"▼", flat:""};
+  const moves = (k.moves||[]).map(m=>`<div class="mv ${esc(m.tone||"neutral")}"><span class="k">${esc(m.label)}</span><span class="v">${m.from!=null&&m.from!==""?`${esc(m.from)} → `:""}<span class="to">${esc(m.to)}</span></span><span class="why">${ARW[m.dir]||""} ${esc(m.note||"")}</span></div>`).join("");
+  const vt = k.vitals && (k.vitals.rows||[]).length ? `<div class="sec"><h4>바이탈 <small>시간대별</small></h4><div class="tbl-wrap"><table class="mt"><thead><tr><th></th>${(k.vitals.cols||[]).map(c=>`<th>${esc(c)}</th>`).join("")}</tr></thead><tbody>${k.vitals.rows.map(r=>`<tr><td>${esc(r.label)} <span class="ref">${esc(r.unit||"")}</span></td>${(r.cells||[]).map(cell).join("")}</tr>`).join("")}</tbody></table></div>${k.vitals.note?`<div class="src">${esc(k.vitals.note)}</div>`:""}</div>` : "";
+  const lb = k.labs && (k.labs.rows||[]).length ? `<div class="sec"><h4>혈액검사 <small>${esc((k.labs.cols||[]).join(" → "))}</small></h4><div class="tbl-wrap"><table class="mt"><thead><tr><th>항목</th>${(k.labs.cols||[]).map(c=>`<th>${esc(c)}</th>`).join("")}<th></th><th>참고범위</th></tr></thead><tbody>${k.labs.rows.map(r=>`<tr><td>${esc(r.name)} <span class="ref">${esc(r.unit||"")}</span></td>${(r.values||[]).map(cell).join("")}<td class="ar ${r.dir==="up"?"up":r.dir==="down"?"down":""}">${ARW[r.dir]||(r.dir==="flat"?"–":"")}</td><td class="ref">${esc(r.ref||"")}</td></tr>`).join("")}</tbody></table></div><div class="src">${esc(k.labs.note||"")}${k.labs.note?" · ":""}빨강 = 기준보다 높음 · 파랑 = 낮음 · ▲▼ = 직전 대비</div></div>` : "";
+  const charts = (d.trendCharts||[]).map(chart).join("");
+  const course = (k.course||[]).length ? `<div class="sec"><h4>경과</h4><dl class="kv">${k.course.map(c=>`<dt>${esc(c.k)}</dt><dd${c.warn?' class="warn"':""}>${esc(c.v)}</dd>`).join("")}</dl></div>` : "";
+  const rx = k.rx && (k.rx.items||[]).length ? `<div class="sec"><h4>치료 ${k.rx.same?'<span class="same">어제와 같음</span>':""}${k.rx.changed?`<span class="chg">변경 ${k.rx.changed}</span>`:""}</h4><dl class="kv">${k.rx.items.map(i=>`<dt>${esc(i.k)}${i.t?` <span class="t">${esc(i.t)}</span>`:""}</dt><dd>${esc(i.v)}${i.change?` <span class="chg">변경</span> ${esc(i.change)}`:""}</dd>`).join("")}</dl></div>` : "";
+  const cond = (k.conditional||[]).length ? `<div class="cond"><b>주치의 조건부 지시</b>${k.conditional.map(c=>`<span>${esc(c)}</span>`).join("")}</div>` : "";
+  const todo = (k.todo||[]).length ? `<div class="sec"><h4>다음 근무자 확인</h4><ul class="tdl">${k.todo.map(t=>`<li class="tm">${esc(t.t||"")}</li><li class="bx">${esc(t.v)}</li>`).join("")}</ul></div>` : "";
+  const c = d.consultation;
+  const consult = c ? `<div class="sec"><h4>상담·결정</h4><div class="consult"><div class="who">${esc(c.recordedAt||"")} · ${esc(c.doctor||"")} · ${esc(c.source||"")}</div><p>${esc(c.summary)}</p>${(c.decisions||[]).length?lines(c.decisions.join("\n")):""}</div></div>` : "";
+  return `<details class="card v2 ${p.priority}" id="${slug(p.name)}" data-pr="${p.priority}" data-name="${esc(p.name)}" open>
+  <summary><div class="c-head"><span class="chip ${p.priority}"><span class="dot"></span>${PR[p.priority]||p.priority}</span><h3>${esc(p.name)}</h3>${doc?`<span class="chip doc">주치의 ${esc(doc)}</span>`:""}${k.subDoctor?`<span class="chip">부 ${esc(k.subDoctor)}</span>`:""}${code}</div>
+  <div class="facts-line">${esc(k.facts||"")}${k.dx?` · <b>${esc(k.dx)}</b>`:""}</div>
+  <p class="one">${esc(p.snapshot)}</p></summary>
+  <div class="c-body">
+    ${moves?`<div class="moves" aria-label="직전 대비 핵심 변화">${moves}</div>`:""}
+    ${vt||lb?`<div class="g2">${vt}${lb}</div>`:""}
+    ${charts?`<div class="charts">${charts}</div>`:""}
+    ${course||rx?`<div class="g2">${course}${rx}</div>`:""}
+    ${cond}${todo}${consult}
+  </div></details>`;
+}
+
 function card(p, d){
   d = d || {};
+  if (p.card) return card2(p, d);
   const cpr = /DNR/.test(p.meta) ? `<span class="chip dnr">DNR</span>` : (/CPR/.test(p.meta)?`<span class="chip">CPR</span>`:"");
   const vit = (d.vitals||[]).map(v=>`<span class="vt ${esc(v.status)}"><span>${esc(v.name)}</span><span class="num">${esc(v.displayValue)}</span><span class="dev">${esc(v.unit)}</span><time>${esc(v.time)}</time></span>`).join("");
   const charts = (d.trendCharts||[]).map(chart).join("");
