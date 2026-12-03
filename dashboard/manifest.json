@@ -1,7 +1,7 @@
 {
-    "version":  3,
-    "published":  "2026-12-03T14:02:07+09:00",
-    "note":  "README: 설치·업데이트 안내",
+    "version":  4,
+    "published":  "2026-12-03T14:07:30+09:00",
+    "note":  "빈 폴더에서 바로 설치 가능 (GitHub 설치)",
     "pip":  [
                 "playwright\u003e=1.48",
                 "cryptography\u003e=43"
@@ -33,11 +33,11 @@
                   },
                   {
                       "path":  "update.ps1",
-                      "sha256":  "7a8c1f8a4f2ca4cd40ec1e5d94ccfa1d16687f6577aadc522bcad292956c94fb"
+                      "sha256":  "095a2f3ad0472ebd48bfbaa9de5d9ea93d4761115b77ad2ca6bf0f88b88009ac"
                   },
                   {
                       "path":  "README.md",
-                      "sha256":  "ccbdd2660b31a0f3fb8b8c6fa82fb79320023acab8d86b7d8ee237edae9c9dbf"
+                      "sha256":  "263be9f6c524286c3c26898258316fef659f981bdadffd34fe9a27e834e87105"
                   },
                   {
                       "path":  "web/index.html",
