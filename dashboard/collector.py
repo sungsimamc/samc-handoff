@@ -486,8 +486,31 @@ def attach_reports(patients):
 
 # ---------- 주기 실행 ----------
 def client_config():
-    keys = ["grace_min", "lookback_hours", "stale_vital_hours", "vital_ranges", "critical_priorities", "large_dog_kg", "elim", "screen_inset", "vital_alert"]
+    keys = ["grace_min", "lookback_hours", "stale_vital_hours", "vital_ranges", "critical_priorities", "large_dog_kg", "elim", "screen_inset", "vital_alert", "injection"]
     return {k: CFG[k] for k in keys if k in CFG}
+
+
+def inj_windows(day):
+    """주사처치 시간대 (그날 날짜의 시작·끝 datetime 목록)"""
+    out = []
+    for a, b in (CFG.get("injection") or {}).get("windows", []):
+        s = dt.datetime.combine(day, dt.time.fromisoformat(a)).astimezone()
+        e = dt.datetime.combine(day, dt.time.fromisoformat(b)).astimezone()
+        out.append((s, e))
+    return out
+
+
+def next_run_at(t):
+    """다음 수집 시각: 주사처치 시간대에는 injection.interval_min분, 평소에는 interval_min분.
+    다음 수집 전에 주사처치 시간이 시작되면 그 시각(+30초)에 바로 수집한다."""
+    wins = inj_windows(t.date()) + inj_windows(t.date() + dt.timedelta(days=1))
+    inj = any(s <= t < e for s, e in wins)
+    nxt = t + dt.timedelta(minutes=(CFG.get("injection") or {}).get("interval_min", 3) if inj else CFG["interval_min"])
+    for s, _ in wins:
+        start = s + dt.timedelta(seconds=30)
+        if t < start < nxt:
+            nxt = start
+    return nxt
 
 
 def lag_summary(patients, t):
@@ -534,8 +557,9 @@ def run_cycle(page, prev_state):
         log("수집 실패: " + "".join(traceback.format_exception_only(type(e), e)).strip())
         state = {**prev_state, **base, "ok": False, "loginRequired": False,
                  "error": f"수집 실패: {type(e).__name__}", "failedAt": started.isoformat(timespec="seconds")}
-    nxt = started + dt.timedelta(minutes=CFG["interval_min"])
+    nxt = next_run_at(started)
     state["nextRunAt"] = nxt.isoformat(timespec="seconds")
+    state["intervalMin"] = max(1, round((nxt - started).total_seconds() / 60))
     write_json(STATE, state)
     return state
 
@@ -637,18 +661,17 @@ def main():
     if not args.once:
         serve()
     state = read_json(STATE, {})
-    interval = CFG["interval_min"] * 60
     with sync_playwright() as p:
         ctx = launch(p, headless=CFG["headless"])
         page = ctx.pages[0] if ctx.pages else ctx.new_page()
         while True:
-            t0 = time.time()
             if page.is_closed():
                 page = ctx.new_page()
             state = run_cycle(page, state)
             if args.once:
                 break
-            if wait_or_updated(max(30, interval - (time.time() - t0))):
+            nxt = dt.datetime.fromisoformat(state["nextRunAt"])
+            if wait_or_updated(max(30, (nxt - now()).total_seconds())):
                 log("프로그램 파일이 바뀌어 수집기를 다시 시작합니다 (start.ps1 감시가 2분 안에 새로 띄움)")
                 break
         ctx.close()
