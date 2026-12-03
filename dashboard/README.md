@@ -6,14 +6,18 @@ LLM을 부르지 않습니다. Python 프로그램 하나가 수집과 화면 �
 
 ## 처치실 PC에 설치 (한 번만)
 
-1. `samc-dashboard-install.zip`을 처치실 PC의 `C:\`에 풀어 `C:\samc-dashboard` 폴더를 만듭니다.
-   이 zip에는 프로그램 파일과 `version.json`만 들어 있습니다. 로그인(`profile\`)·기록(`data\`)·비밀번호는 처치실 PC에서 새로 만들어집니다.
-   설치 뒤에는 GitHub에서 자동으로 업데이트되므로(아래 "업데이트") 다시 복사할 일이 없습니다.
-   처치실 PC에는 Google Chrome이 설치되어 있어야 합니다.
-2. 폴더에서 PowerShell을 열고 아래를 실행합니다. Python이 없으면 winget으로 자동 설치합니다.
+처치실 PC에는 Google Chrome과 인터넷 연결이 필요합니다. Python이 없으면 `install.ps1`이 winget으로 설치합니다.
+
+1. 시작 메뉴에서 **Windows PowerShell**을 열고, 아래 네 줄을 한꺼번에 붙여 넣어 실행합니다.
+   GitHub에서 `update.ps1`을 받아 프로그램 파일을 모두 `C:\samc-dashboard`에 내려받은 뒤 설치를 시작합니다.
    ```powershell
+   New-Item -ItemType Directory -Force C:\samc-dashboard | Out-Null; Set-Location C:\samc-dashboard
+   [Net.ServicePointManager]::SecurityProtocol = 'Tls12'; Invoke-WebRequest -UseBasicParsing https://raw.githubusercontent.com/sungsimamc/samc-handoff/main/dashboard/update.ps1 -OutFile update.ps1
+   powershell -ExecutionPolicy Bypass -File update.ps1
    powershell -ExecutionPolicy Bypass -File install.ps1
    ```
+   GitHub를 쓸 수 없으면 `samc-dashboard-install.zip`을 `C:\`에 풀고 그 폴더에서 마지막 줄(`install.ps1`)만 실행해도 됩니다.
+   로그인(`profile\`)·기록(`data\`)·비밀번호는 처치실 PC에서 새로 만들어집니다. 설치 뒤에는 자동으로 업데이트됩니다(아래 "업데이트").
 3. 바탕화면의 **VetSync 로그인**을 실행합니다. 열린 Chrome 창에서 로그인하고, 입원 목록이 보이면 창을 닫습니다.
    이 로그인은 수집 전용 프로필(`profile\`)에 저장되며, 평소 쓰는 Chrome과는 따로 관리됩니다.
 4. 바탕화면의 **입원 현황 시작**을 실행합니다. 화면이 전체 화면(키오스크)으로 뜹니다.
