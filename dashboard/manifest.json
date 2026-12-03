@@ -1,7 +1,7 @@
 {
-    "version":  7,
-    "published":  "2026-12-03T16:16:23+09:00",
-    "note":  "하단 줄에 12시 보고서 혈검 변화",
+    "version":  8,
+    "published":  "2026-12-03T16:24:04+09:00",
+    "note":  "중환자 카드 바이탈만+추세선, 다음 투약, 상단 투약 완료율, 하단 줄 애니메이션",
     "pip":  [
                 "playwright\u003e=1.48",
                 "cryptography\u003e=43"
@@ -41,7 +41,7 @@
                   },
                   {
                       "path":  "web/index.html",
-                      "sha256":  "7c80e2a1e9a7b0c840674783b53ef06aa94825ff6ebbf82f3741aa7758997bfb"
+                      "sha256":  "4d39874131e684cc7533debd0512b3c25aefb85df4095e046a4b2e75e2a871a5"
                   },
                   {
                       "path":  "web/logo-mark.png",
