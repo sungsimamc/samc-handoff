@@ -26,6 +26,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;text-a
 .cen span{display:grid;justify-items:center;align-content:center;padding:6px 22px;font-size:13px;color:var(--dim);border-left:1px solid var(--ln)}.cen span:first-child{border-left:0}
 .cen b{font-size:32px;line-height:1.1;color:var(--tl);font-variant-numeric:tabular-nums}
 .sync{margin-left:auto;font-size:14px;color:var(--dim);text-align:right;line-height:1.5}.sync b{color:var(--ink)}
+.quit{border:1px solid var(--ln2);border-radius:6px;padding:8px 14px;min-height:48px;font-size:15px;color:var(--dim);background:#fff;white-space:nowrap;text-align:center}
 .tag{display:inline-block;padding:0 6px;border:1px solid var(--tlmid);border-radius:6px;font-size:13px;font-weight:700;background:var(--tlbg);color:var(--tl)}
 .banner{display:none;padding:12px 16px 12px 20px;border-radius:8px;font-size:18px;font-weight:700;position:relative;overflow:hidden}.banner.show{display:block}
 .banner::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--bar)}
@@ -116,6 +117,7 @@ h4{margin:0 0 8px;padding-bottom:4px;border-bottom:1px solid var(--ln);font-size
     <div><div class="clock" id="clock">--:--</div><div class="date" id="date"></div></div>
     <div class="cen" id="cen"></div>
     <div class="sync" id="syncTxt">불러오는 중</div>
+    <button class="quit" id="quit" type="button">화면 닫기</button>
   </header>
   <div class="banner" id="banner"></div>
   <div class="body">
@@ -300,6 +302,7 @@ function closeDrawer(){$('#drawer').classList.remove('open');$('#drawer').setAtt
 
 document.addEventListener('click',e=>{
   const t=e.target.closest('button,[data-rep]');if(!t)return;
+  if(t.id==='quit'){if(confirm('입원 현황 화면을 닫을까요?\n(수집은 계속되고, 바탕화면 "입원 현황 시작"으로 다시 열 수 있습니다)')){fetch('/api/close-kiosk',{method:'POST'}).catch(()=>{});setTimeout(()=>window.close(),1500);}return;}
   if('close' in t.dataset){closeDrawer();return;}
   if('rep' in t.dataset){reportDrawer();return;}
   if(t.dataset.ack){const p=S.patients.find(q=>q.name===t.dataset.ack),a=analyze(p,nowMin());a.missOpen.forEach(i=>ack[akey(p,i)]=Date.now()+30*60000);saveAck();renderAll();return;}
