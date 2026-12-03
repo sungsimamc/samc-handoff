@@ -82,6 +82,30 @@ class Handler(SimpleHTTPRequestHandler):
     def log_message(self, *args):
         pass
 
+    def do_POST(self):
+        # 화면의 "화면 닫기" 버튼: 키오스크 Chrome(kiosk-profile)만 닫는다. 수집은 계속된다.
+        if self.path.split("?")[0] != "/api/close-kiosk":
+            self.send_error(404)
+            return
+        self.send_response(204)
+        self.end_headers()
+        threading.Thread(target=close_kiosk, daemon=True).start()
+
+
+def close_kiosk():
+    import subprocess
+    time.sleep(0.5)
+    kp = str(BASE / "kiosk-profile").replace("'", "''")
+    cmd = ("Get-CimInstance Win32_Process -Filter \"Name = 'chrome.exe'\" | "
+           f"Where-Object {{ $_.CommandLine -like '*{kp}*' }} | "
+           "ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }")
+    try:
+        subprocess.run(["powershell", "-NoProfile", "-Command", cmd], timeout=30,
+                       creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+        log("화면 닫기 버튼으로 키오스크 화면을 닫음")
+    except Exception as e:
+        log(f"화면 닫기 실패: {e}")
+
 
 def serve():
     handler = partial(Handler, directory=str(WEB))
