@@ -1,7 +1,7 @@
 {
-    "version":  2,
-    "published":  "2026-12-03T13:58:23+09:00",
-    "note":  "update.ps1: 패키지 판올림 없이 설치",
+    "version":  3,
+    "published":  "2026-12-03T14:02:07+09:00",
+    "note":  "README: 설치·업데이트 안내",
     "pip":  [
                 "playwright\u003e=1.48",
                 "cryptography\u003e=43"
@@ -37,7 +37,7 @@
                   },
                   {
                       "path":  "README.md",
-                      "sha256":  "f03699389b4f1347ffc1c32fe578dc97f7a023acd9f196a8f2aaa8dd721a49b9"
+                      "sha256":  "ccbdd2660b31a0f3fb8b8c6fa82fb79320023acab8d86b7d8ee237edae9c9dbf"
                   },
                   {
                       "path":  "web/index.html",
