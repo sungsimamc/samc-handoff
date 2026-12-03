@@ -16,7 +16,8 @@ body{padding:var(--inset)}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.4 Inter,"Malgun Gothic","맑은 고딕","Apple SD Gothic Neo",system-ui,sans-serif;overflow-x:clip}
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;text-align:left}
 .app{display:grid;gap:14px;padding:14px 20px;min-height:100%}
-@media(min-width:1100px){.app{height:100%;grid-template-rows:auto auto minmax(0,1fr) auto;overflow:hidden}.body{display:grid;grid-template-columns:minmax(330px,29%) minmax(0,1fr);gap:20px;min-height:0}.meds,.board{overflow:auto}}
+@media(min-width:1100px){.app{height:100%;grid-template-rows:auto auto minmax(0,1fr) auto;overflow:hidden}
+  .top{grid-row:1}.banner{grid-row:2}.body,.inj{grid-row:3}.rep{grid-row:4}   /* 경고 띠가 없을 때도 본문이 늘어나는 칸(3번째)에 들어가게 */.body{display:grid;grid-template-columns:minmax(330px,29%) minmax(0,1fr);gap:20px;min-height:0}.meds,.board{overflow:auto}}
 @media(max-width:1099px){.body{display:grid;gap:20px}}
 /* 상단 */
 .top{display:flex;flex-wrap:wrap;align-items:center;gap:8px 28px;padding-bottom:12px;border-bottom:1px solid var(--ln);position:relative}
@@ -131,6 +132,50 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;text-a
 .rep{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:20px;align-items:center;background:var(--pn);border-top:1px solid var(--ln);margin:0 -20px -14px;padding:10px 20px;min-height:64px}
 .rsrc{display:grid;font-size:12px;color:var(--dim);line-height:1.4}.rsrc b{font-size:15px;color:var(--ink)}.rsrc.old b{color:var(--dim)}
 .rline{font-size:clamp(18px,1.45vw,23px);line-height:1.35;color:var(--ink);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+/* 주사처치 시간 화면 (08:00–08:30, 18:00–18:30) */
+.mode,.inj{display:none}
+body.injm .body,body.injm #rep,body.injm #banner:not(.bad){display:none}
+body.injm .mode{display:block;background:var(--tl);color:#fff;border-radius:8px;padding:10px 22px;line-height:1.3}
+.mode b{font-size:30px;letter-spacing:-.01em}.mode span{display:block;font-size:17px;opacity:.9}
+body.injm .inj{display:grid;grid-template-columns:minmax(0,36%) minmax(0,1fr);gap:20px;min-height:0}
+.icol{display:grid;gap:16px;align-content:start;min-height:0}.icol.r{grid-template-rows:minmax(0,1fr) auto;align-content:stretch}
+.inj .card{padding:14px 18px 14px 22px}
+.iprog{--bar:var(--tl)}
+.big{display:grid;justify-items:center;gap:22px;padding:8px 0}
+.ring{width:min(320px,30vh);height:min(320px,30vh)}
+.ring circle{fill:none;stroke-width:16}.ring .bg{stroke:var(--pn2)}.ring .fg{stroke:var(--tl);transition:stroke-dashoffset 1.2s ease}
+.ring text{font:700 50px Inter,"Malgun Gothic",sans-serif;fill:var(--ink);text-anchor:middle;dominant-baseline:central}.ring .pc{font-size:18px;font-weight:400;fill:var(--dim)}
+.nums{display:grid;grid-template-columns:1fr 1fr;gap:24px;width:100%}
+.num b{font-size:52px;line-height:1;font-variant-numeric:tabular-nums;color:var(--tl)}.num b small{font-size:24px;color:var(--dim);font-weight:400}
+.num div{font-size:16px;color:var(--dim)}
+.hbar{height:14px;background:var(--pn2);margin-top:6px;overflow:hidden}.hbar i{display:block;height:100%;background:var(--tl);transition:width 1.2s ease}
+.must{--bar:var(--red);background:var(--redbg);border-color:var(--redmid)}.must .mh{border-color:var(--redmid)}.must .mh h2{color:var(--red)}
+.mline{display:grid;grid-template-columns:7em minmax(0,1fr);gap:10px;padding:6px 0;border-top:1px solid var(--redmid);font-size:17px}.mline:first-of-type{border-top:0}
+.mline>b{color:var(--red)}.mline .okk{color:var(--dim)}.mline button{font-weight:700}
+.irem{--bar:var(--tl);display:grid;grid-template-rows:auto minmax(0,1fr);min-height:0}
+.irem .mh b,.idone .mh b{font-size:40px;line-height:.9;color:var(--tl);font-variant-numeric:tabular-nums}.idone .mh b{font-size:26px;color:var(--ink)}
+.igrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:14px;align-content:start;overflow:auto}
+.ipt{position:relative;border:1px solid var(--ln2);border-radius:8px;padding:14px 16px 14px 22px;min-height:118px;display:grid;gap:10px;align-content:space-between;background:#fff;overflow:hidden}
+.ipt::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--pb,var(--tl))}.ipt.crit{--pb:var(--red)}
+.ipt .nm b{font-size:34px}.ipt .nm small{margin-left:auto}
+.ipt .lf{display:flex;align-items:center;gap:12px;font-size:20px}.ipt .lf b{font-variant-numeric:tabular-nums}
+.idots{display:flex;flex-wrap:wrap;gap:5px}.idots i{width:22px;height:22px;border-radius:50%;border:2px solid var(--tl)}.idots i.on{background:var(--tl)}
+.igrid:is([data-s="c1"],[data-s="c2"]){gap:10px}
+.igrid:is([data-s="c1"],[data-s="c2"]) .ipt{min-height:0;padding:9px 12px 9px 18px;gap:6px}
+.igrid[data-s="c1"]{grid-template-columns:repeat(auto-fill,minmax(230px,1fr))}.igrid[data-s="c1"] .ipt .nm b{font-size:28px}
+.igrid[data-s="c2"]{grid-template-columns:repeat(auto-fill,minmax(190px,1fr))}.igrid[data-s="c2"] .ipt .nm b{font-size:23px}
+.igrid[data-s="c2"] .idots i{width:16px;height:16px}.igrid[data-s="c2"] .ipt .lf{font-size:17px}
+.inote{font-size:14px;color:var(--body);background:var(--pn2);padding:2px 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ipt.moved{animation:pulse 1.4s ease}
+@keyframes pulse{0%{background:var(--tlbg)}100%{background:#fff}}
+.ctag{font-size:13px;padding:0 6px;border:1px solid var(--redmid);border-radius:6px;color:var(--red);background:var(--redbg);font-weight:400}
+.idone{--bar:var(--ln2);background:var(--pn)}.idone .mh{border:0;margin:0 0 6px;padding:0}
+.ichips{display:flex;flex-wrap:wrap;gap:6px}
+.ichips button{font-size:18px;padding:2px 10px;border:1px solid var(--tlmid);border-radius:6px;background:#fff;color:var(--body)}
+.ichips button::before{content:"✓ ";color:var(--tl);font-weight:700}
+.ichips button.new{animation:pop 1s ease}
+@keyframes pop{0%{background:var(--tl);color:#fff;transform:scale(1.15)}100%{background:#fff;transform:none}}
+.iempty{font-size:22px;color:var(--dim);padding:20px 4px}
 .rep{position:relative;overflow:hidden}
 .rprog{position:absolute;left:0;top:0;height:3px;width:100%;background:var(--tl);transform-origin:left;transform:scaleX(0);animation:rprog 12s linear forwards}
 @keyframes rprog{to{transform:scaleX(1)}}
@@ -176,6 +221,7 @@ h4{margin:0 0 8px;padding-bottom:4px;border-bottom:1px solid var(--ln);font-size
     <img class="logo" src="logo-mark.png" alt="성심동물의료센터" onerror="this.remove()">
     <div><div class="clock" id="clock">--:--</div><div class="date" id="date"></div></div>
     <div class="cen" id="cen"></div>
+    <div class="mode" id="mode"></div>
     <div class="sync" id="syncTxt">불러오는 중</div>
     <button class="quit" id="quit" type="button">화면 닫기</button>
   </header>
@@ -184,6 +230,26 @@ h4{margin:0 0 8px;padding-bottom:4px;border-bottom:1px solid var(--ln);font-size
     <section class="meds" id="meds"></section>
     <section class="board" id="board"></section>
   </div>
+  <section class="inj" id="inj">
+    <div class="icol">
+      <div class="card iprog">
+        <div class="mh"><h2>주사처치 진행</h2><span id="injSub"></span></div>
+        <div class="big">
+          <svg class="ring" viewBox="0 0 200 200"><circle class="bg" cx="100" cy="100" r="84"/><circle class="fg" id="ring" cx="100" cy="100" r="84" transform="rotate(-90 100 100)" stroke-dasharray="527.8" stroke-dashoffset="527.8"/>
+            <text x="100" y="92" id="ringPc">0%</text><text x="100" y="132" class="pc">완료</text></svg>
+          <div class="nums">
+            <div class="num"><b id="pDone"></b><div>IV 끝난 환자</div><div class="hbar"><i id="pBar"></i></div></div>
+            <div class="num"><b id="iDone"></b><div>IV 건수</div><div class="hbar"><i id="iBar"></i></div></div>
+          </div>
+        </div>
+      </div>
+      <div class="card must" id="must"></div>
+    </div>
+    <div class="icol r">
+      <div class="card irem"><div class="mh"><b id="remN"></b><h2>IV 남은 환자</h2><span id="remSub"></span></div><div class="igrid" id="igrid"></div></div>
+      <div class="card idone"><div class="mh"><b id="doneN"></b><h2>완료</h2></div><div class="ichips" id="ichips"></div></div>
+    </div>
+  </section>
   <footer class="rep" id="rep"></footer>
 </div>
 <aside class="drawer" id="drawer" aria-hidden="true"></aside>
@@ -191,7 +257,7 @@ h4{margin:0 0 8px;padding-bottom:4px;border-bottom:1px solid var(--ln);font-size
 {
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const DEF={vital_alert:{dog:{T:[37,40],HR:[50,180],BP:[90,180]},cat:{T:[37,40],HR:[120,260],BP:[90,180]},unknown:{T:[37,40],HR:[50,260],BP:[90,180]}},grace_min:90,lookback_hours:6,stale_vital_hours:6,critical_priorities:['red'],large_dog_kg:20,elim:{urine:{hours:12},feces:{hours:24}},
+const DEF={injection:{windows:[['08:00','08:30'],['18:00','18:30']],interval_min:3,row:'\\bIV\\b',exclude:'\\bCRI\\b|라인|line|카테터'},vital_alert:{dog:{T:[37,40],HR:[50,180],BP:[90,180]},cat:{T:[37,40],HR:[120,260],BP:[90,180]},unknown:{T:[37,40],HR:[50,260],BP:[90,180]}},grace_min:90,lookback_hours:6,stale_vital_hours:6,critical_priorities:['red'],large_dog_kg:20,elim:{urine:{hours:12},feces:{hours:24}},
   vital_ranges:{dog:{T:[37.5,39.2],HR:[60,140],BP:[90,160],RR:[10,40]},cat:{T:[37.8,39.4],HR:[140,220],BP:[90,160],RR:[20,40]},unknown:{T:[37.5,39.3],HR:[60,220],BP:[90,160],RR:[10,40]}}};
 const VN={T:'체온',HR:'심박',BP:'혈압',RR:'호흡'},VU={T:'℃',HR:'',BP:'',RR:''};
 const PRN={red:'긴급',orange:'주의',watch:'관찰',green:'안정'},PRO={red:0,orange:1,watch:2,green:3};
@@ -265,6 +331,48 @@ function elimPanel(A){
   const known=A.some(x=>x.p.elim);
   return `<div class="el">${vitalBox(A)}${known?box('urine','배뇨')+box('feces','배변'):`<div class="card eb" style="grid-column:span 2"><div class="mh"><h2>배뇨·배변</h2></div><div class="more">수집기가 아직 배뇨·배변 기록을 읽지 않았습니다</div></div>`}</div>`;
 }
+// ---------- 주사처치 시간 (08:00–08:30, 18:00–18:30): 그 시각 칸에 예정된 IV 진행 상황 ----------
+const injWin=()=>{
+  const f=new URLSearchParams(location.search).get('inj');if(f!=null&&f!=='')return {h:+f,b:pad(+f)+':30'};   // 점검용: ?inj=8
+  const d=new Date(),m=d.getHours()*60+d.getMinutes();
+  for(const [a,b] of ((C.injection||{}).windows||[])){const [ah,am]=a.split(':').map(Number),[bh,bm]=b.split(':').map(Number);
+    if(m>=ah*60+am&&m<bh*60+bm)return {h:ah,b};}
+  return null;
+};
+let injOn=null,injPrev={d:{},done:null};
+function renderInj(A,w){
+  const cf=C.injection||{},rx=new RegExp(cf.row||'\\bIV\\b','i'),ex=cf.exclude?new RegExp(cf.exclude,'i'):null;
+  // 완료 = VetSync 완료 표시(D)만. 칸에 글만 있는 것('오늘만 22시에', '문의 후 들어가기' 등)은 남은 것으로 보고 메모를 카드에 표시
+  const L=A.map(x=>{let k=0,d=0;const notes=[];
+    for(const r of x.p.rows||[]){if(r.kind!=='med'||!rx.test(r.label)||(ex&&ex.test(r.label)))continue;
+      for(const [h,f,t] of r.cells){if(h!==w.h)continue;const done=f.includes('D'),tx=(t||'').trim();
+        if(f.includes('M')||done){k++;if(done)d++;else if(tx)notes.push(short(r.label)+': '+tx);}}}
+    return {...x,k,d,notes};}).filter(x=>x.k);
+  const tot=L.length,dn=L.filter(x=>x.d>=x.k),it=L.reduce((s,x)=>s+x.k,0),id=L.reduce((s,x)=>s+x.d,0),fr=tot?dn.length/tot:0;
+  $('#mode').innerHTML=`<b>${w.h<12?'오전':'저녁'} 주사처치</b><span>${w.h}시 예정 IV · ${w.b}에 평소 화면으로</span>`;
+  $('#injSub').textContent=`${w.h}시에 IV가 예정된 환자 ${tot}마리 기준`;
+  $('#ring').style.strokeDashoffset=(527.8*(1-fr)).toFixed(1);$('#ringPc').textContent=tot?Math.round(fr*100)+'%':'—';
+  $('#pDone').innerHTML=`${dn.length}<small> / ${tot} 마리</small>`;$('#pBar').style.width=fr*100+'%';
+  $('#iDone').innerHTML=`${id}<small> / ${it} 건</small>`;$('#iBar').style.width=(it?id/it*100:0)+'%';
+  // 남은 환자: 중환자 먼저, 남은 개수 많은 순
+  const rem=L.filter(x=>x.d<x.k).sort((a,b)=>(b.g==='중환자')-(a.g==='중환자')||(b.k-b.d)-(a.k-a.d)||a.p.name.localeCompare(b.p.name,'ko'));
+  $('#remN').textContent=rem.length;$('#remSub').textContent=`중환자 먼저 · 동그라미 = 그 환자의 ${w.h}시 IV (채워짐 = 완료)`;
+  $('#igrid').innerHTML=!tot?`<div class="iempty">${w.h}시에 예정된 IV가 없습니다</div>`:!rem.length?`<div class="iempty">모든 환자 IV 완료</div>`:
+    rem.map(x=>{const pd=injPrev.d[x.p.name];return `<button class="ipt${x.g==='중환자'?' crit':''}${pd!=null&&x.d>pd?' moved':''}" data-p="${esc(x.p.name)}"><div class="nm"><b>${nmHtml(x.p.name)}</b>${x.g==='중환자'?'<span class="ctag">중환자</span>':''}<small>${esc(cage(x.p.ward))}</small></div>
+      <div class="lf"><span class="idots">${Array.from({length:x.k},(_,i)=>`<i${i<x.d?' class="on"':''}></i>`).join('')}</span><span><b>${x.k-x.d}</b>개 남음</span></div>${x.notes.length?`<div class="inote">${esc(x.notes.join(' · '))}</div>`:''}</button>`;}).join('');
+  const ig=$('#igrid');for(const s of ['','c1','c2']){ig.dataset.s=s;if(ig.scrollHeight<=ig.clientHeight+1)break;}   // 많으면 카드를 작게
+  // 완료: 새로 끝난 환자는 잠깐 청록색으로 반짝
+  $('#doneN').textContent=dn.length;
+  $('#ichips').innerHTML=dn.map(x=>`<button data-p="${esc(x.p.name)}" class="${injPrev.done&&!injPrev.done.has(x.p.name)?'new':''}">${esc(String(x.p.name).replace(/\([^()]*\)$/,''))}</button>`).join('')||'<span class="more">아직 없음</span>';
+  injPrev={d:Object.fromEntries(L.map(x=>[x.p.name,x.d])),done:new Set(dn.map(x=>x.p.name))};
+  // 놓치면 안 되는 것
+  const nb=xs=>xs.map(x=>`<button data-p="${esc(x.p.name)}">${esc(String(x.p.name).replace(/\([^()]*\)$/,''))}</button>`).join(' · ');
+  const MS=A.filter(x=>x.a.missOpen.length),SV=A.filter(x=>x.a.sev.length),CR=A.filter(x=>x.g==='중환자');
+  $('#must').innerHTML=`<div class="mh"><h2>놓치면 안 되는 것</h2></div>
+    <div class="mline"><b>투약 누락</b>${MS.length?`<span>${MS.map(x=>`<button data-p="${esc(x.p.name)}">${esc(String(x.p.name).replace(/\([^()]*\)$/,''))}</button> ${x.a.missOpen.map(i=>i.h+'시 '+esc(i.s)).join(', ')}`).join(' · ')}</span>`:'<span class="okk">없음</span>'}</div>
+    <div class="mline"><b>바이탈 이상</b>${SV.length?`<span>${SV.map(x=>`<button data-p="${esc(x.p.name)}">${esc(String(x.p.name).replace(/\([^()]*\)$/,''))}</button> ${x.a.sev.map(s=>`${VN[s.k]} ${s.v}${s.f==='hi'?'↑':'↓'} ${s.h}시`).join(', ')}`).join(' · ')}</span>`:'<span class="okk">없음</span>'}</div>
+    <div class="mline"><b>중환자</b>${CR.length?`<span>${nb(CR)}</span>`:'<span class="okk">없음</span>'}</div>`;
+}
 // 바이탈 이상: 모든 환자 중 vital_alert 범위 밖 (중환자 먼저)
 function vitalBox(A){
   const L=A.filter(x=>x.a.sev.length).sort((x,y)=>(y.g==='중환자')-(x.g==='중환자')||y.a.sev.length-x.a.sev.length);
@@ -281,6 +389,7 @@ function group(p){
 
 function renderTop(){
   const d=new Date();$('#clock').textContent=`${pad(d.getHours())}:${pad(d.getMinutes())}`;
+  if(S&&injOn!==null&&!!injWin()!==injOn)renderAll();   // 08:00·08:30·18:00·18:30에 화면 전환
   $('#date').textContent=`${d.getMonth()+1}월 ${d.getDate()}일 (${'일월화수목금토'[d.getDay()]})`;
   if(!S)return;
   const g=S.generatedAt?new Date(S.generatedAt):null,nx=S.nextRunAt?new Date(S.nextRunAt):null,iv=(S.intervalMin||10)*60000;
@@ -299,6 +408,9 @@ function renderAll(){
   const mT=A.reduce((s,x)=>s+x.a.medTot,0),mD=A.reduce((s,x)=>s+x.a.medDone,0),mM=A.reduce((s,x)=>s+x.a.missOpen.length,0);
   $('#cen').innerHTML=`<span><b>${A.length}</b>입원</span><span><b>${A.filter(x=>x.g==='중환자').length}</b>중환자</span><span><b>${A.filter(x=>x.p.species==='cat').length}</b>고양이</span>`
     +`<span class="cm"><b>${mD}<small> / ${mT}</small></b>오늘 투약 완료<i class="bar"><i style="width:${mT?Math.round(mD/mT*100):0}%"></i></i></span><span${mM?' class="cmiss"':''}><b>${mM}</b>누락</span>`;
+  const iw=injWin();injOn=!!iw;document.body.classList.toggle('injm',injOn);
+  if(iw){renderInj(A,iw);if(openName){const p=(S.patients||[]).find(q=>q.name===openName);if(p)drawer(p,true);}return;}
+  injPrev={d:{},done:null};
   if(Date.now()-uiT>90000){mOpen=null;bOpen=null;}   // 펼친 칸은 1분 30초 동안 손대지 않으면 기본 상태로
   const wide=matchMedia('(min-width:1100px)').matches,over=el=>el.scrollHeight>el.clientHeight+1;
   // 투약표: 화면 높이에 들어갈 때까지 줄 수를 줄이고, 나머지는 '외 N건 — 눌러서 전체 보기'
