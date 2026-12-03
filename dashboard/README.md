@@ -6,8 +6,9 @@ LLM을 부르지 않습니다. Python 프로그램 하나가 수집과 화면 �
 
 ## 처치실 PC에 설치 (한 번만)
 
-1. 이 `dashboard` 폴더를 처치실 PC에 복사합니다 (예: `C:\samc-dashboard`).
-   단, 이 PC에서 테스트하며 생긴 `profile\`(이 PC의 VetSync 로그인), `kiosk-profile\`, `data\`, `python_path.txt`, `report_password.txt`, `web\state.json`은 **빼고** 복사합니다. 처치실 PC에서 설치할 때 새로 만들어집니다.
+1. `samc-dashboard-install.zip`을 처치실 PC의 `C:\`에 풀어 `C:\samc-dashboard` 폴더를 만듭니다.
+   이 zip에는 프로그램 파일과 `version.json`만 들어 있습니다. 로그인(`profile\`)·기록(`data\`)·비밀번호는 처치실 PC에서 새로 만들어집니다.
+   설치 뒤에는 GitHub에서 자동으로 업데이트되므로(아래 "업데이트") 다시 복사할 일이 없습니다.
    처치실 PC에는 Google Chrome이 설치되어 있어야 합니다.
 2. 폴더에서 PowerShell을 열고 아래를 실행합니다. Python이 없으면 winget으로 자동 설치합니다.
    ```powershell
