@@ -8,9 +8,11 @@
   --bg:#fff;--ink:#222;--body:#3f3f3f;--dim:#6a6a6a;
   --tl:#1e8caa;--tl2:#187f9a;--tlbg:#e8f6fa;--tlmid:#b3dde8;--tlsoft:#f2fafb;
   --red:#e6000a;--redbg:#fff0f0;--redmid:#ffd6d6;
-  --pn:#f7f7f7;--pn2:#f2f2f2;--ln:#ddd;--ln2:#ccc;--gray:#aaa}
+  --pn:#f7f7f7;--pn2:#f2f2f2;--ln:#ddd;--ln2:#ccc;--gray:#aaa;
+  --inset:2.5vh 2.5vw}  /* TV 가장자리 잘림(오버스캔) 대비 여백. config.json의 screen_inset으로 바꿈 */
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
+body{padding:var(--inset)}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.4 Inter,"Malgun Gothic","맑은 고딕","Apple SD Gothic Neo",system-ui,sans-serif;overflow-x:clip}
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;text-align:left}
 .app{display:grid;gap:14px;padding:14px 20px;min-height:100%}
@@ -50,6 +52,13 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;text-a
 .slot.now{background:var(--tlbg);border-color:var(--tlmid);--bar:var(--tl)}.slot.now .mh h2{color:var(--tl)}.slot.now .mh{border-color:var(--tlmid)}
 .slot .row{grid-template-columns:minmax(0,auto) minmax(0,1fr)}.slot.now .row{border-color:var(--tlmid)}
 .more{font-size:14px;color:var(--dim);padding:4px 0}
+/* 접고 펼치기 (스크롤 대신) */
+.sh,.gh{width:100%}
+.peek,.chev{display:none}
+.sh .peek{display:block;flex:1;font-size:16px;color:var(--body);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sh .chev{display:inline;margin-left:auto;padding-left:8px;font-style:normal;color:var(--tl);font-size:18px}
+.slot.shut{padding-top:8px;padding-bottom:8px}.slot.shut .mh{border:0;margin:0;padding:0}.slot.shut .mh h2{font-size:18px}
+.mb{width:100%;padding:6px 0 2px;color:var(--tl);font-weight:700;font-size:15px;border-top:1px solid var(--ln)}
 /* 환자판 */
 .board{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 16px;align-content:start}
 .grp{grid-column:1/-1}.grp.half{grid-column:auto}
@@ -74,6 +83,35 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;text-a
 .nm small{margin-left:auto;font-size:14px;color:var(--dim);white-space:nowrap}
 .sn{font-size:15px;line-height:1.35;color:var(--body);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .fl{display:flex;flex-wrap:wrap;gap:4px 10px}
+/* 중환자 최근 바이탈 */
+.vt{display:grid;grid-template-columns:auto repeat(4,minmax(0,1fr));gap:4px;align-items:stretch}
+.vh{align-self:center;font-size:13px;line-height:1.2;color:var(--dim);font-variant-numeric:tabular-nums;text-align:center}
+.vc{display:grid;background:var(--pn);border:1px solid var(--ln);border-radius:6px;padding:2px 4px;line-height:1.15;text-align:center}
+.vc small{font-size:12px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vc b{font-size:19px;letter-spacing:-.02em;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vc.hi,.vc.lo{background:var(--redbg);border-color:var(--redmid)}.vc.hi b,.vc.lo b{color:var(--red)}
+.vc.old b,.vc.none b{color:var(--gray);font-weight:400}
+/* 화면 크기에 맞춰 칸 크기 자동 조절 (d0 넉넉 → d3 일반 환자 묶음 접기) */
+.board[data-d="0"] .tiles{grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
+.board[data-d="0"] .tile{min-height:92px;padding:10px 12px 10px 18px}.board[data-d="0"] .nm b{font-size:28px}
+.board[data-d="0"] .crit .tiles{grid-template-columns:repeat(auto-fill,minmax(330px,1fr))}.board[data-d="0"] .crit .tile{min-height:150px}
+.board:is([data-d="2"],[data-d="3"]) .grp:not(.crit) .tiles{grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:6px}
+.board:is([data-d="2"],[data-d="3"]) .grp:not(.crit) .tile{min-height:0;padding:5px 8px 5px 14px}
+.board:is([data-d="2"],[data-d="3"]) .grp:not(.crit) .nm b{font-size:20px}
+.meds,.board{grid-auto-rows:max-content}   /* 칸이 눌려 잘리지 않고 넘침으로 잡히게 */
+.board:is([data-d="2"],[data-d="3"],[data-d="4"]) .crit .tile{min-height:0}
+.board:is([data-d="3"],[data-d="4"]) .crit .sn{-webkit-line-clamp:1}
+.board[data-d="4"] .crit .sn{display:none}
+.board[data-d="4"] .grp:not(.crit) .tiles{grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:6px}
+.board[data-d="4"] .grp:not(.crit) .tile{min-height:0;padding:5px 8px 5px 14px}
+.board[data-d="4"] .grp:not(.crit) .nm b{font-size:20px}
+.board:is([data-d="3"],[data-d="4"]) .grp:not(.crit):not(.open) .tiles{display:none}
+.board:is([data-d="3"],[data-d="4"]) .grp.auto .chev{visibility:hidden}
+.board:is([data-d="3"],[data-d="4"]) .grp:not(.crit) .gh{border:1px solid var(--ln);border-radius:8px;padding:8px 12px;background:var(--pn);margin:0}
+.board:is([data-d="3"],[data-d="4"]) .grp:not(.crit).open .gh{margin-bottom:8px}
+.board:is([data-d="3"],[data-d="4"]) .grp:not(.crit) .chev{display:inline;margin-left:auto;padding-left:8px;font-style:normal;color:var(--tl);font-size:18px}
+.board:is([data-d="3"],[data-d="4"]) .grp:not(.crit):not(.open) .peek{display:block;flex:1;font-size:17px;color:var(--body);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.peek .pm{color:var(--red);font-weight:700}
 .c{font-size:16px;font-weight:700;white-space:nowrap;color:var(--body)}
 .c small{font-weight:400;color:var(--dim)}
 .c.dnr{font-size:13px;padding:0 6px;border:1px solid var(--ln2);border-radius:6px;background:var(--pn2);color:var(--dim);align-self:center}
@@ -137,7 +175,7 @@ const VN={T:'체온',HR:'심박',BP:'혈압',RR:'호흡'},VU={T:'℃',HR:'',BP:'
 const PRN={red:'긴급',orange:'주의',watch:'관찰',green:'안정'},PRO={red:0,orange:1,watch:2,green:3};
 const SP={dog:'<svg viewBox="0 0 24 24"><path d="M4 5c-2 1-2 6 0 8l2-1V6zM20 5c2 1 2 6 0 8l-2-1V6z"/><ellipse cx="12" cy="13" rx="7" ry="7.5"/></svg>',cat:'<svg viewBox="0 0 24 24"><path d="M4 3l5 5h6l5-5v11a8 7.5 0 0 1-16 0z"/></svg>'};
 const local=/^(localhost|127\.0\.0\.1|\[::1\]|10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)/.test(location.hostname);
-let S=null,C=DEF,sample=false,ack={},rIdx=0,openName=null,dt=null;
+let S=null,C=DEF,sample=false,ack={},rIdx=0,openName=null,dt=null,mOpen=null,bOpen=null,uiT=0,ML={};
 try{ack=JSON.parse(localStorage.getItem('vdAck')||'{}')}catch(e){}
 const saveAck=()=>{try{localStorage.setItem('vdAck',JSON.stringify(ack))}catch(e){}};
 const pad=x=>String(x).padStart(2,'0');
@@ -225,33 +263,62 @@ function renderTop(){
 function renderAll(){
   if(!S)return;const n=nowMin(),H=Math.floor(n/60);
   const A=(S.patients||[]).map(p=>({p,a:analyze(p,n),g:group(p)}));
-  const missN=A.reduce((s,x)=>s+x.a.missOpen.length,0);
   $('#cen').innerHTML=`<span><b>${A.length}</b>입원</span><span><b>${A.filter(x=>x.g==='중환자').length}</b>중환자</span><span><b>${A.filter(x=>x.p.species==='cat').length}</b>고양이</span>`;
-  // 투약표
-  const rows=(L,showH)=>L.map(([p,i,ak])=>`<button class="row${ak?' ack':''}" data-p="${esc(p.name)}">${showH?`<span class="h">${i.h}시</span>`:''}<span class="n">${esc(p.name)}</span><span class="l">${esc(i.s)}</span></button>`).join('');
-  const M=[];A.forEach(({p,a})=>a.miss.forEach(i=>M.push([p,i,!a.missOpen.includes(i)])));M.sort((x,y)=>x[2]-y[2]||x[1].h-y[1].h);
-  let html=missN?`<div class="card miss"><div class="mh"><b>${missN}</b><h2>건 투약·처치 누락</h2></div>${rows(M,1)}<div class="more">예정 시각 ${C.grace_min}분 후에도 완료 표시 없음</div></div>`
-    :`<div class="card ok"><div class="mh"><h2>투약 누락 없음</h2>${M.length?`<span>확인 중 ${M.length}건</span>`:''}</div></div>${M.length?`<div class="card slot">${rows(M,1)}</div>`:''}`;
-  const slot=(t,L,cls,lim)=>{L.sort((x,y)=>pri(x[0])-pri(y[0]));return `<div class="card slot ${cls}"><div class="mh"><h2>${t}</h2><span>${L.length?L.length+'건':'예정 없음'}</span></div>${rows(L.slice(0,lim),0)}${L.length>lim?`<div class="more">외 ${L.length-lim}건</div>`:''}</div>`;};
-  const NOW=[],UP={};A.forEach(({p,a})=>{a.now.forEach(i=>NOW.push([p,i]));a.up.forEach(i=>(UP[i.h]??=[]).push([p,i]));});
-  html+=slot(`지금 · ${H}시`,NOW,'now',8);
-  for(let h=H+1;h<=Math.min(23,H+3);h++)html+=slot(`${h}시`,UP[h]||[],'',6);
-  if(H>=21)html+=`<div class="more">자정 이후 예정은 0시 이후 새 차트에서 표시됩니다</div>`;
-  $('#meds').innerHTML=`<div class="mh" style="margin:0"><h2>투약표</h2><span>주사·투약·혈당</span></div>`+html;
+  if(Date.now()-uiT>90000){mOpen=null;bOpen=null;}   // 펼친 칸은 1분 30초 동안 손대지 않으면 기본 상태로
+  const wide=matchMedia('(min-width:1100px)').matches,over=el=>el.scrollHeight>el.clientHeight+1;
+  // 투약표: 화면 높이에 들어갈 때까지 줄 수를 줄이고, 나머지는 '외 N건 — 눌러서 전체 보기'
+  for(const lim of wide?[99,10,8,6,5,4,3,2]:[8]){renderMeds(A,H,lim);if(!wide||!over($('#meds')))break;}
   // 환자판
   const G={중환자:[],개:[],대형견:[],고양이:[]};A.forEach(x=>G[x.g].push(x));
   for(const k in G)G[k].sort((a,b)=>b.a.missOpen.length-a.a.missOpen.length||pri(a.p)-pri(b.p)||a.p.name.localeCompare(b.p.name,'ko'));
   const halfPair=G.대형견.length&&G.고양이.length;
-  $('#board').innerHTML=elimPanel(A)+['중환자','개','대형견','고양이'].filter(k=>G[k].length).map(k=>`<div class="grp${k==='중환자'?' crit':''}${halfPair&&(k==='대형견'||k==='고양이')?' half':''}"><div class="gh"><h2>${k}</h2><span>${G[k].length}${k==='중환자'?' · 보고서 긴급':k==='대형견'?` · ${C.large_dog_kg}kg 이상`:''}</span></div><div class="tiles">${G[k].map(x=>tile(x,k==='중환자')).join('')}</div></div>`).join('');
+  const peek=L=>L.map(x=>`<span${x.a.missOpen.length?' class="pm"':''}>${esc(String(x.p.name).replace(/\([^()]*\)$/,''))}</span>`).join(' · ');
+  $('#board').innerHTML=elimPanel(A)+['중환자','개','대형견','고양이'].filter(k=>G[k].length).map(k=>`<div class="grp${k==='중환자'?' crit':''}${halfPair&&(k==='대형견'||k==='고양이')?' half':''}${bOpen===k?' open':''}"><button class="gh" data-grp="${k}"><h2>${k}</h2><span>${G[k].length}${k==='중환자'?' · 보고서 긴급':k==='대형견'?` · ${C.large_dog_kg}kg 이상`:''}</span><span class="peek">${peek(G[k])}</span><i class="chev">${bOpen===k?'접기 ▴':'펼치기 ▾'}</i></button><div class="tiles">${G[k].map(x=>tile(x,k==='중환자')).join('')}</div></div>`).join('');
+  // 넉넉하면 크게(d0), 넘치면 작게(d2), 그래도 넘치면 일반 환자 묶음을 접음(d3, 눌러서 펼침)
+  const b=$('#board');for(const d of wide?[0,1,2,3,4]:[1]){b.dataset.d=d;if(!wide||!over(b))break;}
+  // 접힌 상태(d3·d4)에서도 자리가 남으면 들어가는 묶음은 펼쳐 둔다 (누른 묶음 먼저)
+  if(+b.dataset.d>=3){const gs=[...b.querySelectorAll('.grp:not(.crit):not(.open)')];
+    for(const g of gs){g.classList.add('open','auto');if(over(b))g.classList.remove('open','auto');}}
   renderReport(A);
   if(openName){const p=(S.patients||[]).find(q=>q.name===openName);if(p)drawer(p,true);}
 }
+const medRows=(L,showH)=>L.map(([p,i,ak])=>`<button class="row${ak?' ack':''}" data-p="${esc(p.name)}">${showH?`<span class="h">${i.h}시</span>`:''}<span class="n">${esc(p.name)}</span><span class="l">${esc(i.s)}</span></button>`).join('');
+function renderMeds(A,H,lim){
+  ML={};const rows=medRows,missN=A.reduce((s,x)=>s+x.a.missOpen.length,0);
+  const cut=(key,title,L,showH)=>{ML[key]=[title,L,showH];return rows(L.slice(0,lim),showH)+(L.length>lim?`<button class="mb" data-list="${key}">외 ${L.length-lim}건 — 눌러서 전체 보기</button>`:'');};
+  const M=[];A.forEach(({p,a})=>a.miss.forEach(i=>M.push([p,i,!a.missOpen.includes(i)])));M.sort((x,y)=>x[2]-y[2]||x[1].h-y[1].h);
+  let html=missN?`<div class="card miss"><div class="mh"><b>${missN}</b><h2>건 투약·처치 누락</h2></div>${cut('miss','투약·처치 누락',M,1)}<div class="more">예정 시각 ${C.grace_min}분 후에도 완료 표시 없음</div></div>`
+    :`<div class="card ok"><div class="mh"><h2>투약 누락 없음</h2>${M.length?`<span>확인 중 ${M.length}건</span>`:''}</div></div>${M.length?`<div class="card slot">${cut('miss','확인 중',M,1)}</div>`:''}`;
+  const NOW=[],UP={};A.forEach(({p,a})=>{a.now.forEach(i=>NOW.push([p,i]));a.up.forEach(i=>(UP[i.h]??=[]).push([p,i]));});
+  const S2=[[H,`지금 · ${H}시`,NOW,'now']];for(let h=H+1;h<=Math.min(23,H+3);h++)S2.push([h,`${h}시`,UP[h]||[],'']);
+  // 시간 칸은 하나만 펼침 (기본: '지금', 비어 있으면 다음으로 예정이 있는 시간). 다른 시간을 누르면 그 칸이 펼쳐짐
+  const open=mOpen===-1?-1:mOpen!=null&&S2.some(s=>s[0]===mOpen)?mOpen:(S2.find(s=>s[2].length)||S2[0])[0];
+  html+=S2.map(([h,t,L,cls])=>{L.sort((x,y)=>pri(x[0])-pri(y[0]));const o=h===open;
+    const names=[...new Set(L.map(x=>String(x[0].name).replace(/\([^()]*\)$/,'')))].join(' · ');
+    return `<div class="card slot ${cls}${o?' open':' shut'}"><button class="mh sh" data-slot="${h}"><h2>${t}</h2><span>${L.length?L.length+'건':'예정 없음'}</span>${!o&&L.length?`<span class="peek">${esc(names)}</span>`:''}${L.length?`<i class="chev">${o?'▴':'▾'}</i>`:''}</button>${o?cut(h,t+' 예정',L,0):''}</div>`;}).join('');
+  if(H>=21)html+=`<div class="more">자정 이후 예정은 0시 이후 새 차트에서 표시됩니다</div>`;
+  $('#meds').innerHTML=`<div class="mh" style="margin:0"><h2>투약표</h2><span>주사·투약·혈당 · 시간을 누르면 펼쳐짐</span></div>`+html;
+}
+function listDrawer(key){
+  const x=ML[key];if(!x)return;openName=null;
+  show(`<div><div class="dn">${esc(x[0])}</div><div class="meta">${x[1].length}건 · 이름을 누르면 환자 상세</div></div><div class="meds">${medRows(x[1],x[2])}</div>`);
+  clearTimeout(dt);dt=setTimeout(closeDrawer,90000);
+}
+// 중환자 타일: 체온·심박·혈압·호흡의 마지막 기록 (범위 밖이면 빨강, 오래된 기록은 흐리게)
+function vitCells(p,a){
+  const n=nowMin(),K=['T','HR','BP','RR'],L=K.map(k=>a.vit[k]&&a.vit[k].last),hs=L.filter(Boolean).map(l=>l.h);
+  const mh=hs.length?Math.max(...hs):null;   // 가장 최근 측정 시각을 한 번만 표시, 다른 시각에 잰 값만 칸에 시각 표시
+  return `<div class="vt"><span class="vh">${mh!=null?mh+'시':'기록<br>없음'}</span>${K.map((k,j)=>{const l=L[j];
+    if(!l)return `<span class="vc none"><small>${VN[k]}</small><b>—</b></span>`;
+    const f=flag(p,k,l.v),old=n-l.h*60>C.stale_vital_hours*60,v=l.v!=null?l.v:esc(String(l.t).split(' ')[0]);
+    return `<span class="vc ${f}${old?' old':''}"><small>${VN[k]}${l.h!==mh?' '+l.h+'시':''}</small><b>${v}${f==='hi'?'↑':f==='lo'?'↓':''}</b></span>`;}).join('')}</div>`;
+}
 function tile({p,a},crit){
   const m=a.missOpen,chips=[p.cpr==='DNR'?'<span class="c dnr">DNR</span>':'',...m.slice(0,2).map(i=>`<span class="c ms">${i.h}시 ${esc(i.s)} 누락</span>`),m.length>2?`<span class="c ms">+${m.length-2}</span>`:'',
-    ...a.odd.map(o=>`<span class="c ${o.f}">${VN[o.k]} ${o.v}${o.f==='hi'?'↑':'↓'} <small>${o.h}시</small></span>`),
+    ...(crit?[]:a.odd.map(o=>`<span class="c ${o.f}">${VN[o.k]} ${o.v}${o.f==='hi'?'↑':'↓'} <small>${o.h}시</small></span>`)),
     S.report&&S.report.ok&&!p.report?'<span class="c new">보고서 후 입원</span>':''].join('');
   return `<button class="tile${prc(p)}${m.length?' hasmiss':''}" data-p="${esc(p.name)}"><div class="nm"><b>${nmHtml(p.name)}</b><small>${esc(cage(p.ward))}</small></div>
-   ${crit&&p.report&&p.report.text?`<div class="sn">${esc(p.report.text)}</div>`:''}${chips?`<div class="fl">${chips}</div>`:''}</button>`;
+   ${crit&&p.report&&p.report.text?`<div class="sn">${esc(p.report.text)}</div>`:''}${crit?vitCells(p,a):''}${chips?`<div class="fl">${chips}</div>`:''}</button>`;
 }
 function renderReport(A){
   const R=S.report,el=$('#rep');
@@ -303,6 +370,9 @@ function closeDrawer(){$('#drawer').classList.remove('open');$('#drawer').setAtt
 document.addEventListener('click',e=>{
   const t=e.target.closest('button,[data-rep]');if(!t)return;
   if(t.id==='quit'){if(confirm('입원 현황 화면을 닫을까요?\n(수집은 계속되고, 바탕화면 "입원 현황 시작"으로 다시 열 수 있습니다)')){fetch('/api/close-kiosk',{method:'POST'}).catch(()=>{});setTimeout(()=>window.close(),1500);}return;}
+  if(t.dataset.slot!=null){const h=+t.dataset.slot;mOpen=t.closest('.slot').classList.contains('open')?-1:h;uiT=Date.now();renderAll();return;}
+  if(t.dataset.grp){if(+$('#board').dataset.d<3||t.dataset.grp==='중환자'||t.closest('.grp').classList.contains('auto'))return;bOpen=bOpen===t.dataset.grp?null:t.dataset.grp;uiT=Date.now();renderAll();return;}
+  if(t.dataset.list){listDrawer(t.dataset.list);return;}
   if('close' in t.dataset){closeDrawer();return;}
   if('rep' in t.dataset){reportDrawer();return;}
   if(t.dataset.ack){const p=S.patients.find(q=>q.name===t.dataset.ack),a=analyze(p,nowMin());a.missOpen.forEach(i=>ack[akey(p,i)]=Date.now()+30*60000);saveAck();renderAll();return;}
@@ -349,8 +419,10 @@ async function load(){
   checkPageUpdate();
   try{const r=await fetch('state.json?'+Date.now(),{cache:'no-store'});if(!r.ok)throw new Error(r.status);S=await r.json();sample=false;}
   catch(e){if(!local){S=makeSample();sample=true;}else if(S){S.noServer=true;}else{S={noServer:true,patients:[]};}}
-  C={...DEF,...(S.config||{})};renderTop();renderAll();
+  C={...DEF,...(S.config||{})};if(C.screen_inset)document.documentElement.style.setProperty('--inset',C.screen_inset);
+  renderTop();renderAll();
 }
+let rzT=null;addEventListener('resize',()=>{clearTimeout(rzT);rzT=setTimeout(renderAll,300);});
 load();setInterval(load,30000);setInterval(renderTop,1000);
 setInterval(()=>{if(S&&S.report&&S.report.ok){rIdx++;renderReport();}},12000);
 }
