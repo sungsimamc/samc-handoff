@@ -39,6 +39,14 @@
     "unknown": {"T": [37.5, 39.3], "HR": [60, 220], "BP": [90, 160], "RR": [10, 40]}
   },
 
+  "_injection": "주사처치 시간: 이 시간대에는 화면이 'IV 진행 상황'으로 바뀌고 interval_min분마다 수집. row = 셀 IV 줄, exclude = 빼는 줄",
+  "injection": {
+    "windows": [["08:00", "08:30"], ["18:00", "18:30"]],
+    "interval_min": 3,
+    "row": "\\bIV\\b",
+    "exclude": "\\bCRI\\b|라인|line|카테터"
+  },
+
   "_vital_alert": "크게 이상한 값: 이 범위 밖이면 모든 환자(일반 포함)를 상단 '바이탈 이상' 칸에 띄움. 최근 stale_vital_hours 안의 마지막 기록 기준",
   "vital_alert": {
     "dog": {"T": [37.0, 40.0], "HR": [50, 180], "BP": [90, 180]},
