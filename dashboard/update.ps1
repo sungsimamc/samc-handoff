@@ -59,7 +59,8 @@ try {
     if ($newPip -and $newPip -ne $curPip) {
         $py = ([IO.File]::ReadAllText((Join-Path $here 'python_path.txt'))).Trim()
         Write-Log "패키지 설치: $newPip"
-        & $py -m pip install --disable-pip-version-check --upgrade @($m.pip) | Out-Null
+        # --upgrade 없이: 조건을 이미 만족하는 패키지는 그대로 둔다 (갑작스런 판올림 방지)
+        & $py -m pip install --disable-pip-version-check @($m.pip) | Out-Null
         if ($LASTEXITCODE -ne 0) { throw "패키지 설치 실패: $newPip" }
     }
 
