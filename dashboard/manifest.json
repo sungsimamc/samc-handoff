@@ -1,0 +1,51 @@
+{
+    "version":  1,
+    "published":  "2026-12-03T13:56:13+09:00",
+    "note":  "첫 업로드: 자동 업데이트 기능, 디자인 가이드 색상, 배뇨·배변 칸",
+    "pip":  [
+                "playwright\u003e=1.48",
+                "cryptography\u003e=43"
+            ],
+    "files":  [
+                  {
+                      "path":  "collector.py",
+                      "sha256":  "bb244cd986f5249acdeb61e769d1a42fc2488ae12ae4b7b07f4cb383d9b418aa"
+                  },
+                  {
+                      "path":  "vetsync_dash.js",
+                      "sha256":  "dfca1ef722c66696d88a598b1bdb0f4bfc5f0f596796d0654848842bc6b27b0d"
+                  },
+                  {
+                      "path":  "config.json",
+                      "sha256":  "993e86f7a8f35b35b73f127c34ea9c70b8ce6d0b313d0dc30afa5b19e103549c"
+                  },
+                  {
+                      "path":  "start.ps1",
+                      "sha256":  "6be71549959548a5a6b0bde6afd26cc827891cb677bfc2a52a2fc8d1e249b291"
+                  },
+                  {
+                      "path":  "login.ps1",
+                      "sha256":  "4fc1e23c69ca12d5a663a4c760d0148894479e92802346283276bb1409e769f6"
+                  },
+                  {
+                      "path":  "install.ps1",
+                      "sha256":  "bcb4188e00824600c339ef6bebc2fad44e3312a71b261b76dc2fba01ffc868dc"
+                  },
+                  {
+                      "path":  "update.ps1",
+                      "sha256":  "59c8536df8c59bdc332487010776ece29fdf0616d1db7d3bbfad0edd0f5adfe0"
+                  },
+                  {
+                      "path":  "README.md",
+                      "sha256":  "f03699389b4f1347ffc1c32fe578dc97f7a023acd9f196a8f2aaa8dd721a49b9"
+                  },
+                  {
+                      "path":  "web/index.html",
+                      "sha256":  "d6d8c3de5cf62f3351bce63650f404392a841a5428fb3a3f656599638de3d8a8"
+                  },
+                  {
+                      "path":  "web/logo-mark.png",
+                      "sha256":  "bc2150c5b6b57a0d983ecbb685339ced3fa828aa0ee636c3b14d695f5b0f1c89"
+                  }
+              ]
+}
