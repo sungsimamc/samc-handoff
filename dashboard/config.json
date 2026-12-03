@@ -1,0 +1,39 @@
+{
+  "vetsync_url": "https://vetsync4.vetu1.com/",
+  "interval_min": 10,
+  "host": "127.0.0.1",
+  "port": 8765,
+  "browser_channel": "chrome",
+  "headless": true,
+  "events_keep": 40,
+  "report_index_url": "https://sungsimamc.github.io/samc-handoff/reports/index.json",
+
+  "grace_min": 90,
+  "lookback_hours": 6,
+  "stale_vital_hours": 6,
+
+  "vital_rows": {
+    "T": "^체온",
+    "HR": "^심박",
+    "BP": "^혈압",
+    "RR": "^호흡수"
+  },
+  "ignore_rows": "항목명 입력|보류|중단",
+  "obs_rows": "구토|배변|배뇨|발작 관찰",
+  "important_rows": "\\b(IV|SC|IM|PO|CRI)\\b|Po-med|mg/kg|인슐린|insulin|수혈|네뷸라이저|혈당|MPSS|시타라빈",
+
+  "critical_priorities": ["red"],
+  "large_dog_kg": 20,
+
+  "elim": {
+    "urine": {"row": "^배뇨", "hours": 12},
+    "feces": {"row": "^배변", "hours": 24},
+    "none": "^\\s*(없음|무뇨|무변|안\\s*쌈|안\\s*눔|안\\s*봄|X|x|×|-)(\\s|$)"
+  },
+
+  "vital_ranges": {
+    "dog": {"T": [37.5, 39.2], "HR": [60, 140], "BP": [90, 160], "RR": [10, 40]},
+    "cat": {"T": [37.8, 39.4], "HR": [140, 220], "BP": [90, 160], "RR": [20, 40]},
+    "unknown": {"T": [37.5, 39.3], "HR": [60, 220], "BP": [90, 160], "RR": [10, 40]}
+  }
+}
