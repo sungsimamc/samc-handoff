@@ -486,7 +486,7 @@ def attach_reports(patients):
 
 # ---------- 주기 실행 ----------
 def client_config():
-    keys = ["grace_min", "lookback_hours", "stale_vital_hours", "vital_ranges", "critical_priorities", "large_dog_kg", "elim", "screen_inset"]
+    keys = ["grace_min", "lookback_hours", "stale_vital_hours", "vital_ranges", "critical_priorities", "large_dog_kg", "elim", "screen_inset", "vital_alert"]
     return {k: CFG[k] for k in keys if k in CFG}
 
 
