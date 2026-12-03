@@ -446,7 +446,10 @@ def load_reports():
             card = p.get("card") or {}
             put(p.get("name"), m.group(1) if m else None, {
                 "priority": p.get("priority"), "text": p.get("snapshot", ""), "todo": todos(card),
-                "conditional": texts(card.get("conditional")), "src": "12", "at": noon.get("generatedAt")})
+                "conditional": texts(card.get("conditional")), "src": "12", "at": noon.get("generatedAt"),
+                # 혈검 표와 주요 변화(예: Creatinine 1.8→4.1) — 화면 하단 줄에서 돌아가며 표시
+                "labs": card.get("labs") if isinstance(card.get("labs"), dict) and card["labs"].get("rows") else None,
+                "moves": [m for m in card.get("moves") or [] if isinstance(m, dict)]})
     if latest is not noon:
         slot = latest.get("reportSlot", latest_item["slot"])
         for e in latest.get("events", []) + latest.get("newAdmissions", []):
