@@ -66,10 +66,14 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;text-a
 .board{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 16px;align-content:start}
 .grp{grid-column:1/-1}.grp.half{grid-column:auto}
 /* 배뇨·배변 */
-.el{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.el{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1.5fr);gap:12px}
+.eb.vbad{background:var(--redbg);border-color:var(--redmid);--bar:var(--red)}.eb.vbad .mh{border-color:var(--redmid)}.eb.vbad .mh b{color:var(--red)}
+.eb.vbad .ec button{border-color:var(--redmid)}.ec button em{font-style:normal;font-weight:700;color:var(--red)}
+.c.sev{color:var(--red)}
 .eb{display:grid;gap:6px;align-content:start;padding:8px 12px 8px 16px}
 .eb.bad{background:var(--tlsoft);border-color:var(--tlmid);--bar:var(--tl)}
 .eb .mh{margin:0;padding-bottom:4px}.eb .mh h2{font-size:19px}.eb .mh b{font-size:28px;line-height:.9;color:var(--tl);font-variant-numeric:tabular-nums}.eb.bad .mh{border-color:var(--tlmid)}
+.eb .mh{flex-wrap:wrap;row-gap:0}.eb .mh h2{white-space:nowrap}
 .eb .okl{font-size:18px;color:var(--dim)}
 .ec{display:flex;flex-wrap:wrap;gap:6px}
 .ec button{background:#fff;border:1px solid var(--tlmid);border-radius:6px;padding:2px 9px;display:flex;gap:6px;align-items:baseline}
@@ -187,7 +191,7 @@ h4{margin:0 0 8px;padding-bottom:4px;border-bottom:1px solid var(--ln);font-size
 {
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const DEF={grace_min:90,lookback_hours:6,stale_vital_hours:6,critical_priorities:['red'],large_dog_kg:20,elim:{urine:{hours:12},feces:{hours:24}},
+const DEF={vital_alert:{dog:{T:[37,40],HR:[50,180],BP:[90,180]},cat:{T:[37,40],HR:[120,260],BP:[90,180]},unknown:{T:[37,40],HR:[50,260],BP:[90,180]}},grace_min:90,lookback_hours:6,stale_vital_hours:6,critical_priorities:['red'],large_dog_kg:20,elim:{urine:{hours:12},feces:{hours:24}},
   vital_ranges:{dog:{T:[37.5,39.2],HR:[60,140],BP:[90,160],RR:[10,40]},cat:{T:[37.8,39.4],HR:[140,220],BP:[90,160],RR:[20,40]},unknown:{T:[37.5,39.3],HR:[60,220],BP:[90,160],RR:[10,40]}}};
 const VN={T:'체온',HR:'심박',BP:'혈압',RR:'호흡'},VU={T:'℃',HR:'',BP:'',RR:''};
 const PRN={red:'긴급',orange:'주의',watch:'관찰',green:'안정'},PRO={red:0,orange:1,watch:2,green:3};
@@ -237,7 +241,10 @@ function analyze(p,n){
   const missOpen=miss.filter(i=>!(ack[akey(p,i)]>Date.now()));
   // 타일에는 이상한 바이탈만 (최근 기록, 범위 밖)
   const odd=['T','HR','BP'].map(k=>{const l=vit[k]&&vit[k].last;if(!l||n-l.h*60>C.stale_vital_hours*60)return null;const f=flag(p,k,l.v);return f?{k,v:l.v,f,h:l.h}:null;}).filter(Boolean);
-  return {miss,missOpen,now,up,vit,tasks,odd,nxt,medTot,medDone};
+  // 크게 이상한 값 (vital_alert 범위 밖, 최근 기록) — 일반 환자도 상단 '바이탈 이상' 칸에 표시
+  const sev=['T','HR','BP'].map(k=>{const l=vit[k]&&vit[k].last;if(!l||l.v==null||n-l.h*60>C.stale_vital_hours*60)return null;
+    const r=((C.vital_alert||{})[p.species]||(C.vital_alert||{}).unknown||{})[k];if(!r)return null;return l.v<r[0]?{k,v:l.v,f:'lo',h:l.h}:l.v>r[1]?{k,v:l.v,f:'hi',h:l.h}:null;}).filter(Boolean);
+  return {miss,missOpen,now,up,vit,tasks,odd,nxt,medTot,medDone,sev};
 }
 // 배뇨·배변: 마지막으로 '나온' 기록(칸 시간 정각 기준)에서 지난 시간. 기록이 없으면 확인 범위 시작(≈입원)부터.
 const dayH=d=>{const t=new Date(),y=new Date(t.getFullYear(),t.getMonth(),t.getDate()-1);
@@ -256,7 +263,14 @@ function elimPanel(A){
     return `<div class="card eb${L.length?' bad':''}"><div class="mh">${L.length?`<b>${L.length}</b>`:''}<h2>${title} ${th}시간↑ 없음</h2>${L.length?sinceTxt:''}</div>
       ${L.length?`<div class="ec">${chips}</div>`:`<div class="okl">해당 없음</div>`}</div>`;};
   const known=A.some(x=>x.p.elim);
-  return `<div class="el">${known?box('urine','배뇨')+box('feces','배변'):`<div class="card eb" style="grid-column:1/-1"><div class="mh"><h2>배뇨·배변</h2></div><div class="more">수집기가 아직 배뇨·배변 기록을 읽지 않았습니다</div></div>`}</div>`;
+  return `<div class="el">${vitalBox(A)}${known?box('urine','배뇨')+box('feces','배변'):`<div class="card eb" style="grid-column:span 2"><div class="mh"><h2>배뇨·배변</h2></div><div class="more">수집기가 아직 배뇨·배변 기록을 읽지 않았습니다</div></div>`}</div>`;
+}
+// 바이탈 이상: 모든 환자 중 vital_alert 범위 밖 (중환자 먼저)
+function vitalBox(A){
+  const L=A.filter(x=>x.a.sev.length).sort((x,y)=>(y.g==='중환자')-(x.g==='중환자')||y.a.sev.length-x.a.sev.length);
+  const chips=L.map(x=>`<button data-p="${esc(x.p.name)}"><b>${nmHtml(x.p.name)}</b><small>${x.a.sev.map(s=>`<em>${VN[s.k]} ${s.v}${s.f==='hi'?'↑':'↓'}</em> ${s.h}시`).join(' · ')}</small></button>`).join('');
+  return `<div class="card eb${L.length?' vbad':''}"><div class="mh">${L.length?`<b>${L.length}</b>`:''}<h2>바이탈 이상</h2><span>체온 37 미만·혈압 90 미만 등</span></div>
+    ${L.length?`<div class="ec">${chips}</div>`:`<div class="okl">해당 없음</div>`}</div>`;
 }
 function group(p){
   if(p.report&&C.critical_priorities.includes(p.report.priority))return '중환자';
@@ -293,7 +307,7 @@ function renderAll(){
   const G={중환자:[],개:[],대형견:[],고양이:[]};A.forEach(x=>G[x.g].push(x));
   for(const k in G)G[k].sort((a,b)=>b.a.missOpen.length-a.a.missOpen.length||pri(a.p)-pri(b.p)||a.p.name.localeCompare(b.p.name,'ko'));
   const halfPair=G.대형견.length&&G.고양이.length;
-  const peek=L=>L.map(x=>`<span${x.a.missOpen.length?' class="pm"':''}>${esc(String(x.p.name).replace(/\([^()]*\)$/,''))}</span>`).join(' · ');
+  const peek=L=>L.map(x=>`<span${x.a.missOpen.length||x.a.sev.length?' class="pm"':''}>${esc(String(x.p.name).replace(/\([^()]*\)$/,''))}</span>`).join(' · ');
   $('#board').innerHTML=elimPanel(A)+['중환자','개','대형견','고양이'].filter(k=>G[k].length).map(k=>`<div class="grp${k==='중환자'?' crit':''}${halfPair&&(k==='대형견'||k==='고양이')?' half':''}${bOpen===k?' open':''}"><button class="gh" data-grp="${k}"><h2>${k}</h2><span>${G[k].length}${k==='중환자'?' · 보고서 긴급':k==='대형견'?` · ${C.large_dog_kg}kg 이상`:''}</span><span class="peek">${peek(G[k])}</span><i class="chev">${bOpen===k?'접기 ▴':'펼치기 ▾'}</i></button><div class="tiles">${G[k].map(x=>tile(x,k==='중환자')).join('')}</div></div>`).join('');
   // 넉넉하면 크게(d0), 넘치면 작게(d2), 그래도 넘치면 일반 환자 묶음을 접음(d3, 눌러서 펼침)
   const b=$('#board');for(const d of wide?[0,1,2,3,4]:[1]){b.dataset.d=d;if(!wide||!over(b))break;}
@@ -343,7 +357,7 @@ function spark(p,k,pts){
 }
 function tile({p,a},crit){
   const m=a.missOpen,chips=[p.cpr==='DNR'?'<span class="c dnr">DNR</span>':'',...m.slice(0,2).map(i=>`<span class="c ms">${i.h}시 ${esc(i.s)} 누락</span>`),m.length>2?`<span class="c ms">+${m.length-2}</span>`:'',
-    ...(crit?[]:a.odd.map(o=>`<span class="c ${o.f}">${VN[o.k]} ${o.v}${o.f==='hi'?'↑':'↓'} <small>${o.h}시</small></span>`)),
+    ...(crit?[]:a.odd.map(o=>`<span class="c ${o.f}${a.sev.some(s=>s.k===o.k)?' sev':''}">${VN[o.k]} ${o.v}${o.f==='hi'?'↑':'↓'} <small>${o.h}시</small></span>`)),
     S.report&&S.report.ok&&!p.report?'<span class="c new">보고서 후 입원</span>':''].join('');
   return `<button class="tile${prc(p)}${m.length?' hasmiss':''}" data-p="${esc(p.name)}"><div class="nm"><b>${nmHtml(p.name)}</b><small>${esc(cage(p.ward))}</small></div>
    ${crit?vitCells(p,a):`<div class="nx">${a.nxt?`다음 <b>${a.nxt.h}시</b> ${esc(a.nxt.s)}`:a.medTot?'오늘 남은 투약 없음':''}</div>`}${chips?`<div class="fl">${chips}</div>`:''}</button>`;
