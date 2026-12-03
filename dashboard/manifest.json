@@ -1,7 +1,7 @@
 {
-    "version":  6,
-    "published":  "2026-12-03T16:09:22+09:00",
-    "note":  "중환자 바이탈, 화면 맞춤(접고 펼치기), 가장자리 여백",
+    "version":  7,
+    "published":  "2026-12-03T16:16:23+09:00",
+    "note":  "하단 줄에 12시 보고서 혈검 변화",
     "pip":  [
                 "playwright\u003e=1.48",
                 "cryptography\u003e=43"
@@ -9,7 +9,7 @@
     "files":  [
                   {
                       "path":  "collector.py",
-                      "sha256":  "4471bee7004e0be536c2f6f1178eb81a5352ff76d4d34271871a93a1da54475c"
+                      "sha256":  "3386c6ac0bd0bfd701e19b4ebd0b30b839e9daefec30f12aa8c713361c3a408a"
                   },
                   {
                       "path":  "vetsync_dash.js",
@@ -41,7 +41,7 @@
                   },
                   {
                       "path":  "web/index.html",
-                      "sha256":  "ce20ec0ca0c2cb4c73dbcf81f753a4a0d41668a7b093a238f43410ec1113d1c3"
+                      "sha256":  "7c80e2a1e9a7b0c840674783b53ef06aa94825ff6ebbf82f3741aa7758997bfb"
                   },
                   {
                       "path":  "web/logo-mark.png",
