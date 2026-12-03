@@ -1,7 +1,7 @@
 {
-    "version":  4,
-    "published":  "2026-12-03T14:07:30+09:00",
-    "note":  "빈 폴더에서 바로 설치 가능 (GitHub 설치)",
+    "version":  5,
+    "published":  "2026-12-03T15:59:42+09:00",
+    "note":  "화면 닫기 버튼",
     "pip":  [
                 "playwright\u003e=1.48",
                 "cryptography\u003e=43"
@@ -9,7 +9,7 @@
     "files":  [
                   {
                       "path":  "collector.py",
-                      "sha256":  "bb244cd986f5249acdeb61e769d1a42fc2488ae12ae4b7b07f4cb383d9b418aa"
+                      "sha256":  "3d14604bb0a9975ab0a518e6b2ea41fb884ef11151621704a1a7ba370f1847a4"
                   },
                   {
                       "path":  "vetsync_dash.js",
@@ -41,7 +41,7 @@
                   },
                   {
                       "path":  "web/index.html",
-                      "sha256":  "d6d8c3de5cf62f3351bce63650f404392a841a5428fb3a3f656599638de3d8a8"
+                      "sha256":  "05c07fbd35ffc38ca20370731da4571efa63b118decf37c6701f216b1229d6e7"
                   },
                   {
                       "path":  "web/logo-mark.png",
