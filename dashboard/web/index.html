@@ -120,6 +120,12 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;text-a
 .rep{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:20px;align-items:center;background:var(--pn);border-top:1px solid var(--ln);margin:0 -20px -14px;padding:10px 20px;min-height:64px}
 .rsrc{display:grid;font-size:12px;color:var(--dim);line-height:1.4}.rsrc b{font-size:15px;color:var(--ink)}.rsrc.old b{color:var(--dim)}
 .rline{font-size:clamp(18px,1.45vw,23px);line-height:1.35;color:var(--ink);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.rline.lab{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 18px;cursor:pointer;overflow:hidden;max-height:2.8em}
+.rline .tn{font-size:1.1em;margin-right:4px}.rline .tn .hosp{font-weight:400;font-size:.6em;color:var(--dim);font-style:normal}
+.tk{white-space:nowrap;font-variant-numeric:tabular-nums;color:var(--body)}.tk s{text-decoration:none;color:var(--dim)}.tk b{color:var(--ink)}
+.tk.bad b{color:var(--red)}
+.labt{width:100%;border-collapse:collapse;font-size:15px;font-variant-numeric:tabular-nums}.labt th{font-size:13px;color:var(--dim);font-weight:400;text-align:left;padding:2px 6px}
+.labt td{padding:4px 6px;border-top:1px solid var(--ln)}.labt td small{color:var(--dim)}.labt .hi,.labt .lo{color:var(--red);font-weight:700}.labt .ref{color:var(--dim);font-size:13px}
 .rnav{display:flex;align-items:center;gap:14px;font-size:13px;color:var(--dim);font-variant-numeric:tabular-nums}
 .rbtn{border:1px solid var(--tl);color:var(--tl);border-radius:6px;padding:10px 16px;font-weight:700;min-height:48px;background:#fff;white-space:nowrap}
 /* 상세 */
@@ -320,13 +326,31 @@ function tile({p,a},crit){
   return `<button class="tile${prc(p)}${m.length?' hasmiss':''}" data-p="${esc(p.name)}"><div class="nm"><b>${nmHtml(p.name)}</b><small>${esc(cage(p.ward))}</small></div>
    ${crit&&p.report&&p.report.text?`<div class="sn">${esc(p.report.text)}</div>`:''}${crit?vitCells(p,a):''}${chips?`<div class="fl">${chips}</div>`:''}</button>`;
 }
-function renderReport(A){
+// 환자별 혈검 변화: 12시 보고서의 '주요 변화'(없으면 혈검 표에서 마지막 값이 범위 밖인 항목)
+function labMoves(p){
+  const R=p.report;if(!R)return [];
+  if(R.moves&&R.moves.length)return R.moves.map(m=>({n:m.label,a:m.from,b:m.to,d:m.dir,bad:m.tone==='bad'}));
+  if(!R.labs||!R.labs.rows)return [];
+  return R.labs.rows.map(r=>{const v=(r.values||[]).map(x=>x&&typeof x==='object'?x:{v:x}),l=v[v.length-1];
+    return l&&l.flag?{n:r.name,a:v.length>1?v[v.length-2].v:'',b:l.v,d:r.dir,bad:true}:null;}).filter(Boolean);
+}
+function renderReport(){
   const R=S.report,el=$('#rep');
   if(!R||!R.ok){el.innerHTML=`<div class="rsrc"><b>인계 보고서</b>${esc(R?R.error||'불러오지 못했습니다':'연결 안 됨')}</div><div></div><div></div>`;return;}
-  const L=R.headline||[],age=(Date.now()-new Date(R.generatedAt))/3600000,i=L.length?rIdx%L.length:0;
-  el.innerHTML=`<div class="rsrc${age>14?' old':''}"><b>${pad(+R.slot)}시 보고서</b>${hmOf(R.generatedAt)} 작성 · ${agoTxt(age)}</div>
-   <div class="rline" data-rep>${esc(L[i]||'요점 없음')}</div>
-   <div class="rnav"><div class="dots">${L.length?`${i+1} / ${L.length}`:''}</div><button class="rbtn" data-rep>보고서 전체${R.checks&&R.checks.length?` (${esc(R.checksTitle||'근무 확인')} ${R.checks.length})`:''}</button></div>`;
+  // 보고서 요점과 환자별 혈검 변화를 번갈아 돌림 (중환자 먼저)
+  const H=(R.headline||[]).map(h=>({h})),P=(S.patients||[]).map(p=>({p,m:labMoves(p)})).filter(x=>x.m.length).sort((x,y)=>pri(x.p)-pri(y.p));
+  const L=[];for(let k=0;k<Math.max(H.length,P.length);k++){if(H[k])L.push(H[k]);if(P[k])L.push(P[k]);}
+  const age=(Date.now()-new Date(R.generatedAt))/3600000,i=L.length?rIdx%L.length:0,x=L[i];
+  const ar=d=>d==='up'?'▲':d==='down'?'▼':'';
+  const src=x&&x.p?`<div class="rsrc"><b>혈검 변화</b>12시 보고서 · ${hmOf(x.p.report.at)}</div>`:`<div class="rsrc${age>14?' old':''}"><b>${pad(+R.slot)}시 보고서</b>${hmOf(R.generatedAt)} 작성 · ${agoTxt(age)}</div>`;
+  const line=!x?`<div class="rline" data-rep>요점 없음</div>`:x.p?`<div class="rline lab" data-p="${esc(x.p.name)}"><b class="tn">${nmHtml(x.p.name)}</b>${x.m.map(m=>`<span class="tk${m.bad?' bad':''}">${esc(m.n)} ${m.a!==''&&m.a!=null?`<s>${esc(m.a)}</s>→`:''}<b>${esc(m.b)}</b>${ar(m.d)}</span>`).join('')}</div>`:`<div class="rline" data-rep>${esc(x.h)}</div>`;
+  el.innerHTML=`${src}${line}<div class="rnav"><div class="dots">${L.length?`${i+1} / ${L.length}`:''}</div><button class="rbtn" data-rep>보고서 전체${R.checks&&R.checks.length?` (${esc(R.checksTitle||'근무 확인')} ${R.checks.length})`:''}</button></div>`;
+}
+function labTable(R){
+  const T=R&&R.labs;if(!T||!T.rows||!T.rows.length)return '';
+  const cell=x=>{const o=x&&typeof x==='object'?x:{v:x};return `<td class="${o.flag||''}">${esc(o.v??'')}</td>`;};
+  return `<h4>혈검 (12시 보고서)</h4><table class="labt"><tr><th></th>${(T.cols||[]).map(c=>`<th>${esc(c)}</th>`).join('')}<th>기준</th></tr>
+   ${T.rows.map(r=>`<tr><td>${esc(r.name)} <small>${esc(r.unit||'')}</small></td>${(r.values||[]).map(cell).join('')}<td class="ref">${esc(r.ref||'')}</td></tr>`).join('')}</table>${T.note?`<p class="meta">${esc(T.note)}</p>`:''}`;
 }
 function reportBox(p){
   const R=p.report;
@@ -336,7 +360,7 @@ function reportBox(p){
    ${PRN[R.priority]?`<p class="pr-${R.priority}" style="display:flex;gap:8px;align-items:center"><i class="pd"></i><b>${PRN[R.priority]}</b></p>`:''}
    ${R.text?`<p>${esc(R.text)}</p>`:''}${R.note?`<p>${esc(R.note)}</p>`:''}
    ${R.todo&&R.todo.length?`<h4>다음 근무자 확인</h4><div class="rtodo">${R.todo.map(t=>`<b>${esc(t.t)}</b><span>${esc(t.v)}</span>`).join('')}</div>`:''}
-   ${R.conditional&&R.conditional.length?`<h4>조건부 지시</h4><ul class="list">${R.conditional.map(c=>`<li>${esc(c)}</li>`).join('')}</ul>`:''}</div>`;
+   ${R.conditional&&R.conditional.length?`<h4>조건부 지시</h4><ul class="list">${R.conditional.map(c=>`<li>${esc(c)}</li>`).join('')}</ul>`:''}${labTable(R)}</div>`;
 }
 function show(html){$('#drawer').innerHTML=`<button class="x" data-close aria-label="닫기">×</button>`+html;$('#drawer').classList.add('open');$('#drawer').setAttribute('aria-hidden','false');}
 function reportDrawer(){
@@ -368,7 +392,7 @@ function drawer(p,refresh){
 function closeDrawer(){$('#drawer').classList.remove('open');$('#drawer').setAttribute('aria-hidden','true');openName=null;}
 
 document.addEventListener('click',e=>{
-  const t=e.target.closest('button,[data-rep]');if(!t)return;
+  const t=e.target.closest('button,[data-rep],[data-p]');if(!t)return;
   if(t.id==='quit'){if(confirm('입원 현황 화면을 닫을까요?\n(수집은 계속되고, 바탕화면 "입원 현황 시작"으로 다시 열 수 있습니다)')){fetch('/api/close-kiosk',{method:'POST'}).catch(()=>{});setTimeout(()=>window.close(),1500);}return;}
   if(t.dataset.slot!=null){const h=+t.dataset.slot;mOpen=t.closest('.slot').classList.contains('open')?-1:h;uiT=Date.now();renderAll();return;}
   if(t.dataset.grp){if(+$('#board').dataset.d<3||t.dataset.grp==='중환자'||t.closest('.grp').classList.contains('auto'))return;bOpen=bOpen===t.dataset.grp?null:t.dataset.grp;uiT=Date.now();renderAll();return;}
