@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>입원 처치 현황</title>
+<style>
+/* 색: 성심동물의료센터 디자인 가이드 — 흰 바탕 + 먹색, 강조는 청록(#1E8CAA) 하나, 빨강(#E6000A)은 투약 누락·긴급만.
+   그 밖의 단계 구분은 회색 단계로. 그림자·그라데이션·움직임 없음. */
+:root{color-scheme:light;
+  --bg:#fff;--ink:#222;--body:#3f3f3f;--dim:#6a6a6a;
+  --tl:#1e8caa;--tl2:#187f9a;--tlbg:#e8f6fa;--tlmid:#b3dde8;--tlsoft:#f2fafb;
+  --red:#e6000a;--redbg:#fff0f0;--redmid:#ffd6d6;
+  --pn:#f7f7f7;--pn2:#f2f2f2;--ln:#ddd;--ln2:#ccc;--gray:#aaa}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.4 Inter,"Malgun Gothic","맑은 고딕","Apple SD Gothic Neo",system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;text-align:left}
+.app{display:grid;gap:14px;padding:14px 20px;min-height:100%}
+@media(min-width:1100px){.app{height:100%;grid-template-rows:auto auto minmax(0,1fr) auto;overflow:hidden}.body{display:grid;grid-template-columns:minmax(330px,29%) minmax(0,1fr);gap:20px;min-height:0}.meds,.board{overflow:auto}}
+@media(max-width:1099px){.body{display:grid;gap:20px}}
+/* 상단 */
+.top{display:flex;flex-wrap:wrap;align-items:center;gap:8px 28px;padding-bottom:12px;border-bottom:1px solid var(--ln);position:relative}
+.top::after{content:"";position:absolute;left:0;bottom:-1px;width:56px;height:2px;background:var(--tl)}
+.logo{height:48px;width:auto}
+.clock{font-size:clamp(64px,6.4vw,116px);font-weight:700;line-height:.95;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.date{color:var(--dim);font-size:20px}
+.cen{display:flex;align-items:stretch;border:1px solid var(--ln);border-radius:8px;background:var(--pn)}
+.cen span{display:grid;justify-items:center;align-content:center;padding:6px 22px;font-size:13px;color:var(--dim);border-left:1px solid var(--ln)}.cen span:first-child{border-left:0}
+.cen b{font-size:32px;line-height:1.1;color:var(--tl);font-variant-numeric:tabular-nums}
+.sync{margin-left:auto;font-size:14px;color:var(--dim);text-align:right;line-height:1.5}.sync b{color:var(--ink)}
+.tag{display:inline-block;padding:0 6px;border:1px solid var(--tlmid);border-radius:6px;font-size:13px;font-weight:700;background:var(--tlbg);color:var(--tl)}
+.banner{display:none;padding:12px 16px 12px 20px;border-radius:8px;font-size:18px;font-weight:700;position:relative;overflow:hidden}.banner.show{display:block}
+.banner::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--bar)}
+.banner.bad{background:var(--redbg);border:1px solid var(--redmid);color:var(--red);--bar:var(--red)}.banner.warn{background:var(--pn2);border:1px solid var(--ln2);color:var(--body);--bar:var(--gray)}
+/* 섹션 제목 + 가는 줄 */
+.mh,.gh{display:flex;align-items:baseline;gap:10px;margin:0 0 8px;padding-bottom:6px;border-bottom:1px solid var(--ln)}
+.mh h2,.gh h2{margin:0;font-size:20px;font-weight:700}.mh span,.gh span{font-size:14px;color:var(--dim)}
+/* 투약표 */
+.meds{display:grid;gap:16px;align-content:start}
+.card{position:relative;border:1px solid var(--ln);border-radius:8px;padding:10px 14px 10px 18px;overflow:hidden;background:#fff}
+.card::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--bar,var(--ln2))}
+.card .mh{border-bottom:1px solid var(--ln);margin-bottom:4px}
+.miss{background:var(--redbg);border-color:var(--redmid);--bar:var(--red)}
+.miss .mh h2{color:var(--red);font-size:24px}.miss .mh b{font-size:40px;line-height:.9;color:var(--red);font-variant-numeric:tabular-nums}.miss .mh{border-color:var(--redmid)}
+.ok{background:var(--pn);--bar:var(--ln2)}.ok .mh{border:0;margin:0;padding:0}.ok .mh h2{font-size:22px}.ok .mh span{font-size:14px}
+.row{display:grid;grid-template-columns:3.2em minmax(0,auto) minmax(0,1fr);gap:10px;align-items:baseline;padding:6px 0;border-top:1px solid var(--ln);width:100%}
+.row:first-of-type{border-top:0}
+.row .h{font-size:22px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}.row .n{font-size:21px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:9em}.row .l{font-size:18px;color:var(--body);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.miss .row{border-color:var(--redmid)}.miss .row .h{color:var(--red)}.row.ack{opacity:.45}.row.ack .l::after{content:" (확인 중)";color:var(--dim)}
+.slot{background:#fff}
+.slot.now{background:var(--tlbg);border-color:var(--tlmid);--bar:var(--tl)}.slot.now .mh h2{color:var(--tl)}.slot.now .mh{border-color:var(--tlmid)}
+.slot .row{grid-template-columns:minmax(0,auto) minmax(0,1fr)}.slot.now .row{border-color:var(--tlmid)}
+.more{font-size:14px;color:var(--dim);padding:4px 0}
+/* 환자판 */
+.board{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 16px;align-content:start}
+.grp{grid-column:1/-1}.grp.half{grid-column:auto}
+/* 배뇨·배변 */
+.el{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.eb{display:grid;gap:6px;align-content:start;padding:8px 12px 8px 16px}
+.eb.bad{background:var(--tlsoft);border-color:var(--tlmid);--bar:var(--tl)}
+.eb .mh{margin:0;padding-bottom:4px}.eb .mh h2{font-size:19px}.eb .mh b{font-size:28px;line-height:.9;color:var(--tl);font-variant-numeric:tabular-nums}.eb.bad .mh{border-color:var(--tlmid)}
+.eb .okl{font-size:18px;color:var(--dim)}
+.ec{display:flex;flex-wrap:wrap;gap:6px}
+.ec button{background:#fff;border:1px solid var(--tlmid);border-radius:6px;padding:2px 9px;display:flex;gap:6px;align-items:baseline}
+.ec button b{font-size:18px}.ec button .hosp{display:none}.ec button small{font-size:14px;color:var(--dim);white-space:nowrap}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(196px,1fr));gap:8px}
+.crit .tiles{grid-template-columns:repeat(auto-fill,minmax(280px,1fr))}
+.tile{position:relative;display:grid;gap:4px;align-content:start;background:#fff;border:1px solid var(--ln);border-radius:8px;padding:8px 10px 8px 16px;min-height:72px;overflow:hidden}
+.tile::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--pr,var(--ln))}
+.pr-red{--pr:var(--red)}.pr-orange{--pr:var(--tl)}.pr-watch{--pr:var(--gray)}.pr-green{--pr:var(--ln2)}
+.tile.hasmiss{background:var(--redbg);border-color:var(--redmid)}
+.crit .tile{min-height:112px;border-color:var(--ln2)}.crit .tile.hasmiss{border-color:var(--red)}
+.nm{display:flex;align-items:baseline;gap:7px}.nm b{font-size:24px;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.crit .nm b{font-size:26px}
+.nm .hosp{font-style:normal;font-size:.6em;font-weight:400;color:var(--dim);margin-left:2px}
+.nm small{margin-left:auto;font-size:14px;color:var(--dim);white-space:nowrap}
+.sn{font-size:15px;line-height:1.35;color:var(--body);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.fl{display:flex;flex-wrap:wrap;gap:4px 10px}
+.c{font-size:16px;font-weight:700;white-space:nowrap;color:var(--body)}
+.c small{font-weight:400;color:var(--dim)}
+.c.dnr{font-size:13px;padding:0 6px;border:1px solid var(--ln2);border-radius:6px;background:var(--pn2);color:var(--dim);align-self:center}
+.c.ms{color:var(--red)}.c.hi,.c.lo{color:var(--ink)}.c.new{color:var(--tl);font-weight:400;font-size:14px}
+/* 하단 보고서 */
+.rep{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:20px;align-items:center;background:var(--pn);border-top:1px solid var(--ln);margin:0 -20px -14px;padding:10px 20px;min-height:64px}
+.rsrc{display:grid;font-size:12px;color:var(--dim);line-height:1.4}.rsrc b{font-size:15px;color:var(--ink)}.rsrc.old b{color:var(--dim)}
+.rline{font-size:clamp(18px,1.45vw,23px);line-height:1.35;color:var(--ink);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.rnav{display:flex;align-items:center;gap:14px;font-size:13px;color:var(--dim);font-variant-numeric:tabular-nums}
+.rbtn{border:1px solid var(--tl);color:var(--tl);border-radius:6px;padding:10px 16px;font-weight:700;min-height:48px;background:#fff;white-space:nowrap}
+/* 상세 */
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(620px,100%);background:#fff;border-left:1px solid var(--ln2);padding:22px 24px;overflow:auto;transform:translateX(105%);z-index:20;display:grid;gap:18px;align-content:start}
+.drawer.open{transform:none}
+.x{position:absolute;top:14px;right:14px;width:52px;height:52px;border:1px solid var(--ln2);border-radius:6px;background:#fff;font-size:28px;text-align:center}
+.dn{font-size:clamp(30px,3vw,40px);font-weight:700;line-height:1.05}
+.meta{color:var(--dim);font-size:14px}
+h4{margin:0 0 8px;padding-bottom:4px;border-bottom:1px solid var(--ln);font-size:15px;color:var(--ink);font-weight:700}
+.rbox{background:var(--pn);border:1px solid var(--ln);border-radius:8px;padding:12px;display:grid;gap:8px}.rbox p{margin:0;font-size:15px}.rbox h4{border-color:var(--ln2)}
+.rtodo{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 10px;font-size:15px}.rtodo b{white-space:nowrap}
+.pd{display:inline-block;width:12px;height:12px;background:var(--pr,var(--ln2));flex:none}
+.list{margin:0;padding:0;list-style:none;display:grid}.list li{border-bottom:1px solid var(--ln);padding:7px 2px;font-size:15px}
+.list li.hl{background:var(--tlsoft)}
+.note{white-space:pre-wrap;background:var(--pn);border:1px solid var(--ln);border-radius:8px;padding:10px 12px;font-size:15px;max-height:200px;overflow:auto}
+.ack{border:1px solid var(--tl);color:var(--tl);border-radius:6px;padding:12px;font-weight:700;min-height:52px;text-align:center}
+.vs{display:grid;gap:4px;margin-bottom:8px}.vsh{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}.vsh b{font-size:16px}.vsh .v{font-size:24px;font-weight:700;font-variant-numeric:tabular-nums}.vsh small{color:var(--dim);font-size:13px}
+.strip{position:relative;height:70px;background:var(--pn);border:1px solid var(--ln);border-radius:8px;margin:0 6px}
+.band{position:absolute;left:0;right:0;background:var(--tlsoft);border-block:1px dashed var(--tlmid)}
+.nowl{position:absolute;top:0;bottom:0;width:2px;background:var(--tl)}
+.pt{position:absolute;width:10px;height:10px;margin:-5px 0 0 -5px;border-radius:50%;background:var(--ink)}.pt.hi,.pt.lo{background:var(--red)}
+.pt span{position:absolute;bottom:12px;left:50%;transform:translateX(-50%);font-size:12px;font-weight:700;white-space:nowrap;background:var(--pn);padding:0 2px}
+.pt.fut{background:#fff;border:2px dashed var(--tl)}
+.ax{display:flex;justify-content:space-between;font-size:12px;color:var(--dim);margin:0 6px}
+.tr{display:grid;gap:4px;padding:8px 0;border-bottom:1px solid var(--ln)}.tr>b{font-size:15px;font-weight:700}.tr.med>b::before{content:"투약  ";color:var(--tl)}
+.tl{display:grid}
+.chips{display:flex;flex-wrap:wrap;gap:4px}.chips span{font-size:13px;padding:1px 7px;border:1px solid var(--ln);border-radius:6px;background:var(--pn2);color:var(--dim);font-variant-numeric:tabular-nums}
+.chips .d{text-decoration:line-through;background:#fff}.chips .l{background:var(--redbg);border-color:var(--red);color:var(--red);font-weight:700}.chips .n{background:var(--tlbg);border-color:var(--tlmid);color:var(--tl);font-weight:700}.chips .u{background:#fff;border-color:var(--tlmid);color:var(--tl)}.chips .o{background:var(--pn2)}
+</style></head><body>
+<div class="app">
+  <header class="top">
+    <img class="logo" src="logo-mark.png" alt="성심동물의료센터" onerror="this.remove()">
+    <div><div class="clock" id="clock">--:--</div><div class="date" id="date"></div></div>
+    <div class="cen" id="cen"></div>
+    <div class="sync" id="syncTxt">불러오는 중</div>
+  </header>
+  <div class="banner" id="banner"></div>
+  <div class="body">
+    <section class="meds" id="meds"></section>
+    <section class="board" id="board"></section>
+  </div>
+  <footer class="rep" id="rep"></footer>
+</div>
+<aside class="drawer" id="drawer" aria-hidden="true"></aside>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const DEF={grace_min:90,lookback_hours:6,stale_vital_hours:6,critical_priorities:['red'],large_dog_kg:20,elim:{urine:{hours:12},feces:{hours:24}},
+  vital_ranges:{dog:{T:[37.5,39.2],HR:[60,140],BP:[90,160],RR:[10,40]},cat:{T:[37.8,39.4],HR:[140,220],BP:[90,160],RR:[20,40]},unknown:{T:[37.5,39.3],HR:[60,220],BP:[90,160],RR:[10,40]}}};
+const VN={T:'체온',HR:'심박',BP:'혈압',RR:'호흡'},VU={T:'℃',HR:'',BP:'',RR:''};
+const PRN={red:'긴급',orange:'주의',watch:'관찰',green:'안정'},PRO={red:0,orange:1,watch:2,green:3};
+const SP={dog:'<svg viewBox="0 0 24 24"><path d="M4 5c-2 1-2 6 0 8l2-1V6zM20 5c2 1 2 6 0 8l-2-1V6z"/><ellipse cx="12" cy="13" rx="7" ry="7.5"/></svg>',cat:'<svg viewBox="0 0 24 24"><path d="M4 3l5 5h6l5-5v11a8 7.5 0 0 1-16 0z"/></svg>'};
+const local=/^(localhost|127\.0\.0\.1|\[::1\]|10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)/.test(location.hostname);
+let S=null,C=DEF,sample=false,ack={},rIdx=0,openName=null,dt=null;
+try{ack=JSON.parse(localStorage.getItem('vdAck')||'{}')}catch(e){}
+const saveAck=()=>{try{localStorage.setItem('vdAck',JSON.stringify(ack))}catch(e){}};
+const pad=x=>String(x).padStart(2,'0');
+const nowMin=()=>{const d=new Date();return d.getHours()*60+d.getMinutes()+d.getSeconds()/60;};
+const nmHtml=n=>{const m=String(n).match(/^(.*?)(\([^()]*\))$/);return m&&m[1]?esc(m[1])+'<i class="hosp">'+esc(m[2])+'</i>':esc(n);};   // '보리(OO동물병원)' → 병원명 작게
+const num=t=>{const m=String(t).replace(/#\d+/g,'').match(/-?\d+(?:\.\d+)?/);return m?parseFloat(m[0]):null;};   // '#2 120' = 커프/부위 표시 #2, 값 120
+const short=l=>l.replace(/\s*\(?\d+(\.\d+)?\s*(mg|ml|mcg|ug|IU|U|g)\b.*$/i,'').replace(/\s+(bid|sid|tid|qid|q\d+h\w*)\b.*$/i,'').trim().slice(0,26)||l.slice(0,26);
+const cage=w=>String(w||'').replace('구역','');
+const rng=(p,k)=>(C.vital_ranges[p.species]||C.vital_ranges.dog||{})[k];
+const flag=(p,k,v)=>{const r=rng(p,k);return v==null||!r?'':v>r[1]?'hi':v<r[0]?'lo':'';};
+const akey=(p,i)=>p.name+'|'+i.h+'|'+i.label;
+const hmOf=iso=>{const d=new Date(iso);if(isNaN(d))return '';const t=new Date(),y=new Date(t.getFullYear(),t.getMonth(),t.getDate()-1);
+  const day=d.toDateString()===t.toDateString()?'':d.toDateString()===y.toDateString()?'어제 ':`${d.getMonth()+1}/${d.getDate()} `;return `${day}${pad(d.getHours())}:${pad(d.getMinutes())}`;};
+const agoTxt=h=>h<1?`${Math.max(0,Math.round(h*60))}분 전`:`${Math.floor(h)}시간 전`;
+const prc=p=>p.report&&PRN[p.report.priority]?' pr-'+p.report.priority:'';
+const pri=p=>p.report&&p.report.priority in PRO?PRO[p.report.priority]:9;
+
+// 차트 칸 해석: 판단 없이 '예정 표시가 있는데 완료·기록이 없는가'만 본다. 누락은 투약(med)만.
+function analyze(p,n){
+  const g=C.grace_min,lb=C.lookback_hours*60,H=Math.floor(n/60),miss=[],now=[],up=[],vit={},tasks=[];
+  for(const r of p.rows||[]){
+    if(r.kind==='ignore')continue;
+    const med=r.kind==='med',tr={r,med,cells:[]};
+    for(const [h,f,t] of r.cells){
+      const done=f.includes('D')||!!(t&&t.trim()),d=n-h*60;let st=done?'d':'';
+      if(r.kind==='vital'&&r.key&&t&&t.trim()&&h<=H)(vit[r.key]??={pts:[],next:null}).pts.push({h,v:num(t),t});
+      if(f.includes('M')&&!done){
+        const it={h,label:r.label,s:short(r.label)};
+        if(d>=g&&d<=lb){st=med?'l':'o';if(med)miss.push(it);}
+        else if(d>=0&&d<g){st='n';if(med)now.push(it);}
+        else if(d<0){st='u';if(med&&h<=H+3)up.push(it);if(r.key){const o=(vit[r.key]??={pts:[],next:null});if(o.next==null||h<o.next)o.next=h;}}
+        else st='o';
+      }
+      if(f.includes('M')||done)tr.cells.push({h,st});
+    }
+    if(r.kind!=='vital'&&tr.cells.length)tasks.push(tr);
+  }
+  for(const k in vit){const o=vit[k];o.pts.sort((a,b)=>a.h-b.h);o.last=o.pts[o.pts.length-1]||null;}
+  miss.sort((a,b)=>a.h-b.h);tasks.sort((a,b)=>b.med-a.med);
+  const missOpen=miss.filter(i=>!(ack[akey(p,i)]>Date.now()));
+  // 타일에는 이상한 바이탈만 (최근 기록, 범위 밖)
+  const odd=['T','HR','BP'].map(k=>{const l=vit[k]&&vit[k].last;if(!l||n-l.h*60>C.stale_vital_hours*60)return null;const f=flag(p,k,l.v);return f?{k,v:l.v,f,h:l.h}:null;}).filter(Boolean);
+  return {miss,missOpen,now,up,vit,tasks,odd};
+}
+// 배뇨·배변: 마지막으로 '나온' 기록(칸 시간 정각 기준)에서 지난 시간. 기록이 없으면 확인 범위 시작(≈입원)부터.
+const dayH=d=>{const t=new Date(),y=new Date(t.getFullYear(),t.getMonth(),t.getDate()-1);
+  return (d.toDateString()===t.toDateString()?'':d.toDateString()===y.toDateString()?'어제 ':`${d.getMonth()+1}/${d.getDate()} `)+d.getHours()+'시';};
+function elimOf(p){
+  const e=p.elim;if(!e||!e.since)return null;const out={},since=new Date(e.since);
+  for(const k of ['urine','feces']){const L=e[k]&&e[k].last?new Date(e[k].last):null,th=C.elim[k].hours,hrs=(Date.now()-(L||since))/3600e3;
+    out[k]={last:L,hrs,flag:hrs>=th,th,since};}
+  return out;
+}
+function elimPanel(A){
+  const box=(k,title)=>{
+    const th=C.elim[k].hours,L=A.map(x=>[x.p,elimOf(x.p)]).filter(([p,e])=>e&&e[k].flag).sort((a,b)=>b[1][k].hrs-a[1][k].hrs);
+    const chips=L.map(([p,e])=>{const o=e[k];return `<button data-p="${esc(p.name)}"><b>${nmHtml(p.name)}</b><small>${o.last?dayH(o.last):'기록 없음'}</small></button>`;}).join('');
+    const sinceTxt=L.some(([p,e])=>!e[k].last)?`<span>기록 없음 = ${dayH(new Date(Math.min(...L.filter(([p,e])=>!e[k].last).map(([p,e])=>e[k].since))))}부터</span>`:'';
+    return `<div class="card eb${L.length?' bad':''}"><div class="mh">${L.length?`<b>${L.length}</b>`:''}<h2>${title} ${th}시간↑ 없음</h2>${L.length?sinceTxt:''}</div>
+      ${L.length?`<div class="ec">${chips}</div>`:`<div class="okl">해당 없음</div>`}</div>`;};
+  const known=A.some(x=>x.p.elim);
+  return `<div class="el">${known?box('urine','배뇨')+box('feces','배변'):`<div class="card eb" style="grid-column:1/-1"><div class="mh"><h2>배뇨·배변</h2></div><div class="more">수집기가 아직 배뇨·배변 기록을 읽지 않았습니다</div></div>`}</div>`;
+}
+function group(p){
+  if(p.report&&C.critical_priorities.includes(p.report.priority))return '중환자';
+  if(p.species==='cat')return '고양이';
+  if(p.species==='dog'&&p.weight>=C.large_dog_kg)return '대형견';
+  return '개';
+}
+
+function renderTop(){
+  const d=new Date();$('#clock').textContent=`${pad(d.getHours())}:${pad(d.getMinutes())}`;
+  $('#date').textContent=`${d.getMonth()+1}월 ${d.getDate()}일 (${'일월화수목금토'[d.getDay()]})`;
+  if(!S)return;
+  const g=S.generatedAt?new Date(S.generatedAt):null,nx=S.nextRunAt?new Date(S.nextRunAt):null,iv=(S.intervalMin||10)*60000;
+  const ago=g?Math.max(0,Math.round((Date.now()-g)/60000)):null;
+  $('#syncTxt').innerHTML=g?`VetSync <b>${hmOf(S.generatedAt)}</b> 기준 (${ago}분 전)${nx?`<br>다음 확인 ${pad(nx.getHours())}:${pad(nx.getMinutes())}`:''}${sample?'<br><span class="tag">샘플 자료</span>':''}`:'자료 없음';
+  const b=$('#banner');let cls='',msg='';
+  if(S.loginRequired){cls='bad';msg='VetSync 로그인이 풀렸습니다. 이 PC 바탕화면의 "VetSync 로그인"을 실행해 주세요. 아래는 마지막으로 받은 자료입니다.';}
+  else if(S.noServer){cls='bad';msg='수집 프로그램과 연결되지 않습니다. 바탕화면의 "입원 현황 시작"을 실행해 주세요.';}
+  else if(ago!=null&&ago>(S.intervalMin||10)*2+2){cls='warn';msg=`자료가 ${ago}분째 갱신되지 않았습니다. 누락 표시가 실제와 다를 수 있습니다.${S.error?' ('+esc(S.error)+')':''}`;}
+  b.className='banner'+(cls?' show '+cls:'');b.innerHTML=msg;
+}
+
+function renderAll(){
+  if(!S)return;const n=nowMin(),H=Math.floor(n/60);
+  const A=(S.patients||[]).map(p=>({p,a:analyze(p,n),g:group(p)}));
+  const missN=A.reduce((s,x)=>s+x.a.missOpen.length,0);
+  $('#cen').innerHTML=`<span><b>${A.length}</b>입원</span><span><b>${A.filter(x=>x.g==='중환자').length}</b>중환자</span><span><b>${A.filter(x=>x.p.species==='cat').length}</b>고양이</span>`;
+  // 투약표
+  const rows=(L,showH)=>L.map(([p,i,ak])=>`<button class="row${ak?' ack':''}" data-p="${esc(p.name)}">${showH?`<span class="h">${i.h}시</span>`:''}<span class="n">${esc(p.name)}</span><span class="l">${esc(i.s)}</span></button>`).join('');
+  const M=[];A.forEach(({p,a})=>a.miss.forEach(i=>M.push([p,i,!a.missOpen.includes(i)])));M.sort((x,y)=>x[2]-y[2]||x[1].h-y[1].h);
+  let html=missN?`<div class="card miss"><div class="mh"><b>${missN}</b><h2>건 투약·처치 누락</h2></div>${rows(M,1)}<div class="more">예정 시각 ${C.grace_min}분 후에도 완료 표시 없음</div></div>`
+    :`<div class="card ok"><div class="mh"><h2>투약 누락 없음</h2>${M.length?`<span>확인 중 ${M.length}건</span>`:''}</div></div>${M.length?`<div class="card slot">${rows(M,1)}</div>`:''}`;
+  const slot=(t,L,cls,lim)=>{L.sort((x,y)=>pri(x[0])-pri(y[0]));return `<div class="card slot ${cls}"><div class="mh"><h2>${t}</h2><span>${L.length?L.length+'건':'예정 없음'}</span></div>${rows(L.slice(0,lim),0)}${L.length>lim?`<div class="more">외 ${L.length-lim}건</div>`:''}</div>`;};
+  const NOW=[],UP={};A.forEach(({p,a})=>{a.now.forEach(i=>NOW.push([p,i]));a.up.forEach(i=>(UP[i.h]??=[]).push([p,i]));});
+  html+=slot(`지금 · ${H}시`,NOW,'now',8);
+  for(let h=H+1;h<=Math.min(23,H+3);h++)html+=slot(`${h}시`,UP[h]||[],'',6);
+  if(H>=21)html+=`<div class="more">자정 이후 예정은 0시 이후 새 차트에서 표시됩니다</div>`;
+  $('#meds').innerHTML=`<div class="mh" style="margin:0"><h2>투약표</h2><span>주사·투약·혈당</span></div>`+html;
+  // 환자판
+  const G={중환자:[],개:[],대형견:[],고양이:[]};A.forEach(x=>G[x.g].push(x));
+  for(const k in G)G[k].sort((a,b)=>b.a.missOpen.length-a.a.missOpen.length||pri(a.p)-pri(b.p)||a.p.name.localeCompare(b.p.name,'ko'));
+  const halfPair=G.대형견.length&&G.고양이.length;
+  $('#board').innerHTML=elimPanel(A)+['중환자','개','대형견','고양이'].filter(k=>G[k].length).map(k=>`<div class="grp${k==='중환자'?' crit':''}${halfPair&&(k==='대형견'||k==='고양이')?' half':''}"><div class="gh"><h2>${k}</h2><span>${G[k].length}${k==='중환자'?' · 보고서 긴급':k==='대형견'?` · ${C.large_dog_kg}kg 이상`:''}</span></div><div class="tiles">${G[k].map(x=>tile(x,k==='중환자')).join('')}</div></div>`).join('');
+  renderReport(A);
+  if(openName){const p=(S.patients||[]).find(q=>q.name===openName);if(p)drawer(p,true);}
+}
+function tile({p,a},crit){
+  const m=a.missOpen,chips=[p.cpr==='DNR'?'<span class="c dnr">DNR</span>':'',...m.slice(0,2).map(i=>`<span class="c ms">${i.h}시 ${esc(i.s)} 누락</span>`),m.length>2?`<span class="c ms">+${m.length-2}</span>`:'',
+    ...a.odd.map(o=>`<span class="c ${o.f}">${VN[o.k]} ${o.v}${o.f==='hi'?'↑':'↓'} <small>${o.h}시</small></span>`),
+    S.report&&S.report.ok&&!p.report?'<span class="c new">보고서 후 입원</span>':''].join('');
+  return `<button class="tile${prc(p)}${m.length?' hasmiss':''}" data-p="${esc(p.name)}"><div class="nm"><b>${nmHtml(p.name)}</b><small>${esc(cage(p.ward))}</small></div>
+   ${crit&&p.report&&p.report.text?`<div class="sn">${esc(p.report.text)}</div>`:''}${chips?`<div class="fl">${chips}</div>`:''}</button>`;
+}
+function renderReport(A){
+  const R=S.report,el=$('#rep');
+  if(!R||!R.ok){el.innerHTML=`<div class="rsrc"><b>인계 보고서</b>${esc(R?R.error||'불러오지 못했습니다':'연결 안 됨')}</div><div></div><div></div>`;return;}
+  const L=R.headline||[],age=(Date.now()-new Date(R.generatedAt))/3600000,i=L.length?rIdx%L.length:0;
+  el.innerHTML=`<div class="rsrc${age>14?' old':''}"><b>${pad(+R.slot)}시 보고서</b>${hmOf(R.generatedAt)} 작성 · ${agoTxt(age)}</div>
+   <div class="rline" data-rep>${esc(L[i]||'요점 없음')}</div>
+   <div class="rnav"><div class="dots">${L.length?`${i+1} / ${L.length}`:''}</div><button class="rbtn" data-rep>보고서 전체${R.checks&&R.checks.length?` (${esc(R.checksTitle||'근무 확인')} ${R.checks.length})`:''}</button></div>`;
+}
+function reportBox(p){
+  const R=p.report;
+  if(!R)return `<div class="rbox"><p class="more">최근 보고서에 이 환자 내용이 없습니다 (보고서 이후 입원 등)</p></div>`;
+  const src=R.src||R.noteSrc;
+  return `<div class="rbox"><h4>${src?pad(+src)+'시 보고서':'보고서'}${R.at?' · '+hmOf(R.at)+' 작성':''} — 작성 당시 내용이라 지금과 다를 수 있음</h4>
+   ${PRN[R.priority]?`<p class="pr-${R.priority}" style="display:flex;gap:8px;align-items:center"><i class="pd"></i><b>${PRN[R.priority]}</b></p>`:''}
+   ${R.text?`<p>${esc(R.text)}</p>`:''}${R.note?`<p>${esc(R.note)}</p>`:''}
+   ${R.todo&&R.todo.length?`<h4>다음 근무자 확인</h4><div class="rtodo">${R.todo.map(t=>`<b>${esc(t.t)}</b><span>${esc(t.v)}</span>`).join('')}</div>`:''}
+   ${R.conditional&&R.conditional.length?`<h4>조건부 지시</h4><ul class="list">${R.conditional.map(c=>`<li>${esc(c)}</li>`).join('')}</ul>`:''}</div>`;
+}
+function show(html){$('#drawer').innerHTML=`<button class="x" data-close aria-label="닫기">×</button>`+html;$('#drawer').classList.add('open');$('#drawer').setAttribute('aria-hidden','false');}
+function reportDrawer(){
+  const R=S.report;if(!R||!R.ok)return;openName=null;
+  show(`<div><div class="dn">${pad(+R.slot)}시 보고서</div><div class="meta">${hmOf(R.generatedAt)} 작성</div></div>
+   <div><h4>요점</h4><ul class="list">${(R.headline||[]).map(h=>`<li>${esc(h)}</li>`).join('')}</ul></div>
+   ${R.checks&&R.checks.length?`<div><h4>${esc(R.checksTitle||'근무 확인')}</h4><ul class="list">${R.checks.map(c=>`<li>${esc(c)}</li>`).join('')}</ul></div>`:''}`);
+  clearTimeout(dt);dt=setTimeout(closeDrawer,90000);
+}
+function drawer(p,refresh){
+  const n=nowMin(),a=analyze(p,n),H=n/60;
+  const strip=k=>{const o=a.vit[k],r=rng(p,k)||[0,1],pts=(o&&o.pts.filter(x=>x.v!=null))||[];
+    const vals=pts.map(x=>x.v),lo=Math.min(r[0],...vals),hi=Math.max(r[1],...vals),pd=(hi-lo)*.18||1,LO=lo-pd,HI=hi+pd,y=v=>((HI-v)/(HI-LO)*100).toFixed(1);
+    const l=o&&o.last,f=l?flag(p,k,l.v):'';
+    return `<div class="vs"><div class="vsh"><b>${VN[k]}</b><span class="v" style="color:${f==='hi'?'var(--red)':f==='lo'?'var(--lo)':'inherit'}">${l?(l.v!=null?l.v:esc(l.t.split(' ')[0]))+' '+VU[k]:'기록 없음'}</span><small>${l?`마지막 ${l.h}시 기록`:''}${o&&o.next!=null?` · 다음 예정 ${o.next}시`:''} · 기준 ${r[0]}–${r[1]}</small></div>
+     <div class="strip"><div class="band" style="top:${y(r[1])}%;bottom:${(100-y(r[0])).toFixed(1)}%"></div><div class="nowl" style="left:${(H/24*100).toFixed(2)}%"></div>
+     ${pts.map(x=>`<div class="pt ${flag(p,k,x.v)}" style="left:${((x.h+.5)/24*100).toFixed(2)}%;top:${y(x.v)}%"><span>${x.v}</span></div>`).join('')}
+     ${o&&o.next!=null?`<div class="pt fut" style="left:${((o.next+.5)/24*100).toFixed(2)}%;top:50%"></div>`:''}</div><div class="ax"><span>0시</span><span>6시</span><span>12시</span><span>18시</span><span>24시</span></div></div>`;};
+  const tasks=a.tasks.map(t=>`<div class="tr${t.med?' med':''}"><b>${esc(t.r.label)}</b><div class="chips">${t.cells.map(c=>`<span class="${c.st}">${c.h}시${c.st==='l'?' 누락':c.st==='n'?' 지금':c.st==='o'?' 미완료':''}</span>`).join('')}</div></div>`).join('');
+  show(`<div><div class="dn">${esc(p.name)}</div><div class="meta">${esc(p.ward)} · ${p.species==='cat'?'고양이':p.species==='dog'?'개':''}${p.weight?' · '+p.weight+'kg':''} · ${esc(p.cpr||'')}${p.dx?' · '+esc(p.dx):p.cc?' · '+esc(p.cc):''}</div></div>
+   ${a.missOpen.length?`<button class="ack" data-ack="${esc(p.name)}">누락 ${a.missOpen.length}건을 '확인 중'으로 표시 (30분)</button>`:''}
+   ${reportBox(p)}
+   ${(e=>e?`<div><h4>배뇨·배변 (VetSync 기록 기준, ${dayH(e.urine.since)}부터 확인)</h4><ul class="list">${[['urine','배뇨'],['feces','배변']].map(([k,t])=>`<li${e[k].flag?' style="background:var(--ambbg)"':''}><b>${t}</b> — ${e[k].last?'마지막 '+dayH(e[k].last)+` (${Math.floor(e[k].hrs)}시간 전)`:'확인 범위 안에 기록 없음'}</li>`).join('')}</ul></div>`:'')(elimOf(p))}
+   ${p.caution?`<div><h4>주의사항 (VetSync 현재)</h4><div class="note">${esc(p.caution)}</div></div>`:''}
+   <div><h4>바이탈 — 점은 실제로 잰 시각, 점선 원은 다음 측정 예정</h4>${['T','HR','BP','RR'].map(strip).join('')}</div>
+   <div><h4>오늘 처치 (VetSync 예정 칸 기준)</h4><div class="tl">${tasks||'<span class="more">예정 칸 없음</span>'}</div></div>`);
+  openName=p.name;if(!refresh){clearTimeout(dt);dt=setTimeout(closeDrawer,90000);}
+}
+function closeDrawer(){$('#drawer').classList.remove('open');$('#drawer').setAttribute('aria-hidden','true');openName=null;}
+
+document.addEventListener('click',e=>{
+  const t=e.target.closest('button,[data-rep]');if(!t)return;
+  if('close' in t.dataset){closeDrawer();return;}
+  if('rep' in t.dataset){reportDrawer();return;}
+  if(t.dataset.ack){const p=S.patients.find(q=>q.name===t.dataset.ack),a=analyze(p,nowMin());a.missOpen.forEach(i=>ack[akey(p,i)]=Date.now()+30*60000);saveAck();renderAll();return;}
+  if(t.dataset.p){const p=(S.patients||[]).find(q=>q.name===t.dataset.p);if(p)drawer(p);}
+});
+
+function makeSample(){
+  const d=new Date(),H=d.getHours();let s=7;const r=()=>(s=s*16807%2147483647)/2147483647;
+  const PS=[['보리','A구역-8','dog',8,'CPR',{BP:182},'red'],['나비','고양이-2','cat',4,'CPR',{HR:128},'red'],['두부','B구역-6','dog',6,'DNR',{T:39.8},'red'],['레오','D구역-2','dog',28,'CPR',{BP:82},'red'],['루이','A구역-4','dog',5,'CPR',{},'orange'],['코코','B구역-3','dog',7,'CPR',{},'orange'],['탄이','C구역-2','dog',9,'CPR',{},'orange'],['쿠키','C구역-5','dog',3,'CPR',{},'green'],['하루','B구역-4','dog',12,'CPR',{},'orange'],['도토리','2층 B구역-3','dog',32,'CPR',{},'green'],['감자','D구역-4','dog',24,'DNR',{},'orange'],['순심','C구역-7','dog',6,'CPR',{},'watch'],['모카','고양이-3','cat',5,'DNR',{},'orange'],['밤비','고양이-4','cat',4,'CPR',{},'orange'],['치즈','고양이-5','cat',5,'CPR',{},null]];
+  const MEDS=[['Meropenem IV 13mg/kg TID',[6,14,22]],['AMC IV 12.5mg/kg BID',[8,20]],['Famotidine IV 0.5mg/kg BID',[8,20]],['Maropitant(cerenia) SC 1mg/kg SID',[9]],['Tramadol IV 5mg/kg TID',[6,14,22]],['Po-med BID',[9,21]],['Furosemide IV 2mg/kg q6h',[0,6,12,18]],['혈당',[8,12,16,20]]];
+  const CARE=[['물급여',[10,15,20]],['IV라인체크',[0,4,8,12,16,20]],['아이스팩 체크',[2,6,10,14,18,22]]];
+  const LATE={0:[H-2],3:[H-2,H-3],10:[H-4]};
+  const past=h=>h<H||(h===H&&d.getMinutes()>=25);
+  const cell=(h,val)=>past(h)?[h,'D',val==null?'':String(val)]:[h,'M',''];
+  const DX=['급성 신손상','요도폐색','면역매개 용혈성 빈혈','자궁축농증 수술 후','췌장염','당뇨성 케톤산증','추간판 탈출증 수술 후','위장염','발작 군발','골절 수술 후','심부전','파보 장염','만성 신부전','지방간','방광염'];
+  const TXT=['소변량이 계속 적고 혈압이 높게 유지되어 이뇨제 반응을 보는 중','카테터 유지 중이며 밤사이 심박이 느려졌다가 회복됨','수혈 후 빈혈은 나아졌으나 열이 오르는 중','수술 후 혈압이 낮아 승압제 조절 중','구토가 멈추고 복통이 줄어드는 중','인슐린 조절 중','뒷다리 반응이 조금씩 돌아오는 중','잘 먹고 배변 정상, 오늘 퇴원 예정','밤사이 발작 1회 있었고 이후 안정','통증 조절 잘 됨','산소방에서 호흡이 편해지는 중','혈변이 줄어드는 중','식욕이 조금 돌아옴','식도관 급여를 잘 받는 중'];
+  const rg=new Date(Date.now()-3*3600e3);
+  const patients=PS.map(([name,ward,sp,kg,cpr,ov,pr],i)=>{
+    const base={T:38.5,HR:sp==='cat'?180:105,BP:135,RR:28,...ov},vh=pr==='red'?[2,6,10,14,18,22]:[8,14,20];
+    const vrow=(k,label,hrs)=>({label,kind:'vital',key:k,cells:hrs.map(h=>cell(h,k==='T'?+(base.T+(r()-.5)*.6).toFixed(1):Math.round(base[k]+(r()-.5)*base[k]*.1)))});
+    const rows=[vrow('T','체온(T)',vh),vrow('HR','심박수(P)',vh),vrow('BP','혈압(BP) bid',pr==='red'?vh:[8,20]),vrow('RR','호흡수(R)',vh)];
+    const k=1+Math.floor(r()*3);for(let j=0;j<k;j++){const m=MEDS[Math.floor(r()*MEDS.length)];if(!rows.some(x=>x.label===m[0]))rows.push({label:m[0],kind:'med',key:null,cells:m[1].map(h=>cell(h))});}
+    CARE.slice(0,1+Math.floor(r()*3)).forEach(c=>rows.push({label:c[0],kind:'care',key:null,cells:c[1].map(h=>cell(h))}));
+    (LATE[i]||[]).filter(h=>h>=0).forEach((h,j)=>rows.push({label:['Famotidine IV 0.5mg/kg BID','Tramadol IV 5mg/kg TID','Ampicillin IV 22mg/kg TID'][j%3],kind:'med',key:null,cells:[[h,'M','']]}));
+    const report=pr?{priority:pr,text:TXT[i],todo:i<3?[{t:'지금',v:['소변량 4시간 집계','10시 K 재검','수혈 종료 후 HCT'][i]}]:[],conditional:i===0?['혈압 170 이상 지속 시 주치의 보고 (06시 176)']:[],src:'07',at:rg.toISOString()}:null;
+    const ago=h=>h==null?null:new Date(Math.floor((Date.now()-h*3600e3)/3600e3)*3600e3).toISOString();
+    const elim={since:ago(40),urine:{last:ago([3,14,2,5,1,6,4,2,13,3,2,5,3,1,4][i])},feces:{last:ago([8,30,20,null,12,5,26,9,15,3,18,6,10,22,7][i])}};
+    return {name,ward,zone:ward.replace(/-\d+$/,''),species:sp,weight:kg,cpr,dx:DX[i],cc:'',caution:i===0?'소변량 4시간마다 집계\n혈압 170 이상 지속 시 주치의 보고':'',rows,report,elim};
+  });
+  const g=new Date(Date.now()-3*60000);
+  return {sample:true,ok:true,intervalMin:10,generatedAt:g.toISOString(),nextRunAt:new Date(g.getTime()+600000).toISOString(),config:{},patients,
+    report:{ok:true,slot:'07',generatedAt:rg.toISOString(),headline:['보리 — 밤사이 소변량이 적고 혈압이 계속 높음. 이뇨제 반응 확인 중.','두부(DNR) — 수혈 후 체온 상승, 수혈 반응 감시 필요.','레오 — 수술 후 혈압 저하로 승압제 조절 중.','퇴원 예정: 쿠키 · 수술 예정: 없음'],
+      checksTitle:'아침 근무 확인',checks:['보리 — 소변량 집계와 혈압 재측정','나비 — 10시 K 재검','두부 — 체온 1시간 간격 확인','코코 — 혈당 2시간 간격']}};
+}
+
+// 화면 파일(index.html)을 새로 덮어쓰면 30초 안에 저절로 새로고침 → 처치실 PC에서 따로 누를 필요 없음
+let pageVer=null;
+async function checkPageUpdate(){
+  if(!local)return;
+  try{const r=await fetch('index.html?'+Date.now(),{method:'HEAD',cache:'no-store'});const v=r.headers.get('Last-Modified');
+    if(v&&pageVer&&v!==pageVer)location.reload();if(v&&!pageVer)pageVer=v;}catch(e){}
+}
+async function load(){
+  checkPageUpdate();
+  try{const r=await fetch('state.json?'+Date.now(),{cache:'no-store'});if(!r.ok)throw new Error(r.status);S=await r.json();sample=false;}
+  catch(e){if(!local){S=makeSample();sample=true;}else if(S){S.noServer=true;}else{S={noServer:true,patients:[]};}}
+  C={...DEF,...(S.config||{})};renderTop();renderAll();
+}
+load();setInterval(load,30000);setInterval(renderTop,1000);
+setInterval(()=>{if(S&&S.report&&S.report.ok){rIdx++;renderReport();}},12000);
+}
+</script></body></html>
