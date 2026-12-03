@@ -1,7 +1,7 @@
 {
-    "version":  9,
-    "published":  "2026-12-03T16:25:54+09:00",
-    "note":  "모든 환자 바이탈 이상(체온\u003c37, 혈압\u003c90 등) 상단 표시",
+    "version":  10,
+    "published":  "2026-12-03T16:40:19+09:00",
+    "note":  "주사처치 시간 화면(08:00-08:30, 18:00-18:30, IV) + 3분 수집, 화면 칸 배치 수정",
     "pip":  [
                 "playwright\u003e=1.48",
                 "cryptography\u003e=43"
@@ -9,7 +9,7 @@
     "files":  [
                   {
                       "path":  "collector.py",
-                      "sha256":  "94451d1cebf172930b44532d854b441c34bdb34c4ac1d20fb578e3a500c36c08"
+                      "sha256":  "e3b1c2faf27ef6be60eb092925771422d12013a1ac37ac6ddcc797c6bc5a1604"
                   },
                   {
                       "path":  "vetsync_dash.js",
@@ -17,7 +17,7 @@
                   },
                   {
                       "path":  "config.json",
-                      "sha256":  "91df3da6142460fe552e9ba2c50ab3c30edf74c54574c4bc77ae75035a32684a"
+                      "sha256":  "f00e9975e25e68b74af23fc8edbd15b992a23a5dcb90f0692d36a8a1b1d203f9"
                   },
                   {
                       "path":  "start.ps1",
@@ -41,7 +41,7 @@
                   },
                   {
                       "path":  "web/index.html",
-                      "sha256":  "12257288185dda5c8d22f78c7a4c1c00144bdc7c62d863baa77e743e5674c42b"
+                      "sha256":  "b76762f0b465e0bf56e4af7caf763f3510224880183a531a347cb7135494a0a6"
                   },
                   {
                       "path":  "web/logo-mark.png",
