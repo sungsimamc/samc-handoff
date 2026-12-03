@@ -523,7 +523,7 @@ def lag_summary(patients, t):
                 continue
             for h, f, txt in r["cells"]:
                 d = nm - h * 60
-                if "M" not in f or "D" in f or txt or d < 0 or d > 360:
+                if ("M" not in f and not txt) or "D" in f or d < 0 or d > 360:   # 메모만 있는 칸은 예정·미완료 (화면과 같은 기준)
                     continue
                 k = "0-30분" if d < 30 else "30-60분" if d < 60 else "60-90분" if d < 90 else "90-120분" if d < 120 else "2-6시간"
                 buckets[k] += 1
