@@ -1,7 +1,7 @@
 {
-    "version":  1,
-    "published":  "2026-12-03T13:56:13+09:00",
-    "note":  "첫 업로드: 자동 업데이트 기능, 디자인 가이드 색상, 배뇨·배변 칸",
+    "version":  2,
+    "published":  "2026-12-03T13:58:23+09:00",
+    "note":  "update.ps1: 패키지 판올림 없이 설치",
     "pip":  [
                 "playwright\u003e=1.48",
                 "cryptography\u003e=43"
@@ -33,7 +33,7 @@
                   },
                   {
                       "path":  "update.ps1",
-                      "sha256":  "59c8536df8c59bdc332487010776ece29fdf0616d1db7d3bbfad0edd0f5adfe0"
+                      "sha256":  "7a8c1f8a4f2ca4cd40ec1e5d94ccfa1d16687f6577aadc522bcad292956c94fb"
                   },
                   {
                       "path":  "README.md",
