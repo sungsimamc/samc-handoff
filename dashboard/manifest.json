@@ -1,7 +1,7 @@
 {
-    "version":  8,
-    "published":  "2026-12-03T16:24:04+09:00",
-    "note":  "중환자 카드 바이탈만+추세선, 다음 투약, 상단 투약 완료율, 하단 줄 애니메이션",
+    "version":  9,
+    "published":  "2026-12-03T16:25:54+09:00",
+    "note":  "모든 환자 바이탈 이상(체온\u003c37, 혈압\u003c90 등) 상단 표시",
     "pip":  [
                 "playwright\u003e=1.48",
                 "cryptography\u003e=43"
@@ -9,7 +9,7 @@
     "files":  [
                   {
                       "path":  "collector.py",
-                      "sha256":  "3386c6ac0bd0bfd701e19b4ebd0b30b839e9daefec30f12aa8c713361c3a408a"
+                      "sha256":  "94451d1cebf172930b44532d854b441c34bdb34c4ac1d20fb578e3a500c36c08"
                   },
                   {
                       "path":  "vetsync_dash.js",
@@ -17,7 +17,7 @@
                   },
                   {
                       "path":  "config.json",
-                      "sha256":  "6e5d6843fffc25551eafb98b7b60a8ca2d5943e6d74bf0153c7ff5d67addf32e"
+                      "sha256":  "91df3da6142460fe552e9ba2c50ab3c30edf74c54574c4bc77ae75035a32684a"
                   },
                   {
                       "path":  "start.ps1",
@@ -41,7 +41,7 @@
                   },
                   {
                       "path":  "web/index.html",
-                      "sha256":  "4d39874131e684cc7533debd0512b3c25aefb85df4095e046a4b2e75e2a871a5"
+                      "sha256":  "12257288185dda5c8d22f78c7a4c1c00144bdc7c62d863baa77e743e5674c42b"
                   },
                   {
                       "path":  "web/logo-mark.png",
