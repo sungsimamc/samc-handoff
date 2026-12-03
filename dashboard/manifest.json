@@ -1,7 +1,7 @@
 {
-    "version":  10,
-    "published":  "2026-12-03T16:40:19+09:00",
-    "note":  "주사처치 시간 화면(08:00-08:30, 18:00-18:30, IV) + 3분 수집, 화면 칸 배치 수정",
+    "version":  11,
+    "published":  "2026-12-03T16:42:45+09:00",
+    "note":  "투약 완료 = VetSync 완료 표시만 (메모만 있는 칸은 미완료)",
     "pip":  [
                 "playwright\u003e=1.48",
                 "cryptography\u003e=43"
@@ -9,7 +9,7 @@
     "files":  [
                   {
                       "path":  "collector.py",
-                      "sha256":  "e3b1c2faf27ef6be60eb092925771422d12013a1ac37ac6ddcc797c6bc5a1604"
+                      "sha256":  "01db380a52851a6f1df07ec69d2b2af755065fd04e783b5a87e88ec6a41e26f7"
                   },
                   {
                       "path":  "vetsync_dash.js",
@@ -41,7 +41,7 @@
                   },
                   {
                       "path":  "web/index.html",
-                      "sha256":  "b76762f0b465e0bf56e4af7caf763f3510224880183a531a347cb7135494a0a6"
+                      "sha256":  "fc67e351a5d6f8ec7644d459dc09b9ab03967fbdaf87d3d0f09fd97f9fdcb693"
                   },
                   {
                       "path":  "web/logo-mark.png",
