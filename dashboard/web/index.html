@@ -289,16 +289,18 @@ function analyze(p,n){
     if(r.kind==='ignore')continue;
     const med=r.kind==='med',tr={r,med,cells:[]};
     for(const [h,f,t] of r.cells){
-      const done=f.includes('D')||!!(t&&t.trim()),d=n-h*60;let st=done?'d':'';
-      if(r.kind==='vital'&&r.key&&t&&t.trim()&&h<=H)(vit[r.key]??={pts:[],next:null}).pts.push({h,v:num(t),t});
-      if(f.includes('M')&&!done){
+      // 투약 줄은 VetSync 완료 표시(D)만 완료로 본다 — 칸에 메모만 있는 것('문의 후 들어가기' 등)은 미완료
+      //   메모를 쓰면 VetSync가 예정 표시(M)를 지우기도 해서, 투약 줄의 메모만 있는 칸은 '예정·미완료'로 본다
+      const tx=!!(t&&t.trim()),done=f.includes('D')||(!med&&tx),sched=f.includes('M')||(med&&tx),d=n-h*60;let st=done?'d':'';
+      if(r.kind==='vital'&&r.key&&tx&&h<=H)(vit[r.key]??={pts:[],next:null}).pts.push({h,v:num(t),t});
+      if(sched&&!done){
         const it={h,label:r.label,s:short(r.label)};
         if(d>=g&&d<=lb){st=med?'l':'o';if(med)miss.push(it);}
         else if(d>=0&&d<g){st='n';if(med)now.push(it);}
         else if(d<0){st='u';if(med&&h<=H+3)up.push(it);if(med&&(!nxt||h<nxt.h))nxt=it;if(r.key){const o=(vit[r.key]??={pts:[],next:null});if(o.next==null||h<o.next)o.next=h;}}
         else st='o';
       }
-      if(f.includes('M')||done){tr.cells.push({h,st});if(med){medTot++;if(done)medDone++;}}
+      if(sched||done){tr.cells.push({h,st});if(med){medTot++;if(done)medDone++;}}
     }
     if(r.kind!=='vital'&&tr.cells.length)tasks.push(tr);
   }
@@ -346,7 +348,7 @@ function renderInj(A,w){
   const L=A.map(x=>{let k=0,d=0;const notes=[];
     for(const r of x.p.rows||[]){if(r.kind!=='med'||!rx.test(r.label)||(ex&&ex.test(r.label)))continue;
       for(const [h,f,t] of r.cells){if(h!==w.h)continue;const done=f.includes('D'),tx=(t||'').trim();
-        if(f.includes('M')||done){k++;if(done)d++;else if(tx)notes.push(short(r.label)+': '+tx);}}}
+        if(f.includes('M')||done||tx){k++;if(done)d++;else if(tx)notes.push(short(r.label)+': '+tx);}}}
     return {...x,k,d,notes};}).filter(x=>x.k);
   const tot=L.length,dn=L.filter(x=>x.d>=x.k),it=L.reduce((s,x)=>s+x.k,0),id=L.reduce((s,x)=>s+x.d,0),fr=tot?dn.length/tot:0;
   $('#mode').innerHTML=`<b>${w.h<12?'오전':'저녁'} 주사처치</b><span>${w.h}시 예정 IV · ${w.b}에 평소 화면으로</span>`;
