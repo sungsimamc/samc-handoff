@@ -1,5 +1,6 @@
 ﻿# 온라인 업데이트: GitHub(samc-handoff 저장소의 dashboard/ 폴더)에 새 버전이 올라와 있으면 프로그램 파일을 받아 바꾼다.
 # start.ps1이 켤 때 한 번, 그 뒤 30분마다 부른다. 손으로 돌려도 된다:  powershell -ExecutionPolicy Bypass -File update.ps1
+# 처음 설치: 빈 폴더에 이 파일만 받아서 실행하면 나머지 프로그램 파일을 모두 받는다 (README "처치실 PC에 설치").
 #
 # - manifest.json의 version이 이 PC의 version.json보다 클 때만 받는다.
 # - 파일마다 sha256을 확인하고, 하나라도 다르면(GitHub 캐시가 아직 옛것 등) 아무것도 바꾸지 않고 다음 번에 다시 시도한다.
@@ -55,8 +56,9 @@ try {
     }
 
     # 2) Python 패키지가 바뀌었으면 설치
+    # 처음 설치(빈 폴더)일 때는 python_path.txt가 아직 없다 → 패키지는 이어서 실행하는 install.ps1이 설치
     $newPip = (@($m.pip) -join ' ')
-    if ($newPip -and $newPip -ne $curPip) {
+    if ($newPip -and $newPip -ne $curPip -and (Test-Path (Join-Path $here 'python_path.txt'))) {
         $py = ([IO.File]::ReadAllText((Join-Path $here 'python_path.txt'))).Trim()
         Write-Log "패키지 설치: $newPip"
         # --upgrade 없이: 조건을 이미 만족하는 패키지는 그대로 둔다 (갑작스런 판올림 방지)
