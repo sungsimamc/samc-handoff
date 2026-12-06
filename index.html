@@ -129,7 +129,7 @@ th{font-size:12px;color:var(--muted);font-weight:500;white-space:nowrap}
 
 /* patient cards */
 .cards{display:flex;flex-direction:column;gap:14px}
-.card{background:var(--surface);border:1px solid var(--line);border-left:6px solid var(--line);border-radius:10px;scroll-margin-top:90px}
+.card{background:var(--surface);border:1px solid var(--line);border-left:6px solid var(--line);border-radius:10px;scroll-margin-top:calc(var(--barh,90px) + 10px)}
 .card.red{border-left-color:var(--red)} .card.orange{border-left-color:var(--orange)} .card.green{border-left-color:var(--green)}
 .card>summary{list-style:none;cursor:pointer;padding:14px 18px;display:flex;flex-direction:column;gap:6px}
 .card>summary::-webkit-details-marker{display:none}
@@ -213,7 +213,7 @@ th{font-size:12px;color:var(--muted);font-weight:500;white-space:nowrap}
 .dg-n{font-weight:500;color:var(--muted);font-size:12.5px}
 .dg-jump{display:flex;flex-wrap:wrap;gap:6px}
 .dg-jump a{text-decoration:none;color:inherit}
-.dg{display:flex;flex-direction:column;gap:14px;scroll-margin-top:90px}
+.dg{display:flex;flex-direction:column;gap:14px;scroll-margin-top:calc(var(--barh,90px) + 10px)}
 .dg+.dg{margin-top:14px}
 .dg-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 14px;padding:4px 2px 0;border-top:2px solid var(--accent)}
 .dg-head h2{font-size:19px;padding-top:10px}
@@ -222,6 +222,48 @@ th{font-size:12px;color:var(--muted);font-weight:500;white-space:nowrap}
 .dg-rounds b{color:var(--accent);font-size:12.5px;letter-spacing:.04em}
 .dg-rounds ul{margin:4px 0 0;padding-left:18px}
 .dg-rounds a{color:inherit;font-weight:700}
+/* 응급 사건 띠 (07·21시 맨 위 고정, 2026-12-06) */
+.crit{background:var(--red-soft);border:1px solid var(--red);border-left:6px solid var(--red);border-radius:10px;padding:12px 16px;display:flex;flex-direction:column;gap:8px}
+.crit h2{color:var(--red)}
+.crit ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.crit li{display:flex;gap:4px 8px;align-items:baseline;flex-wrap:wrap;font-size:14.5px}
+.crit a{color:inherit;font-weight:700}
+.chip.ck{background:var(--red);color:#fff;border-color:transparent;font-weight:700}
+.ncard,.quiet li{scroll-margin-top:calc(var(--barh,90px) + 10px)}
+/* 하루 흐름 (07→12→21시 같은 환자, 2026-12-06) */
+.flow-btn{margin-left:auto;background:none;border:1px solid var(--line);border-radius:999px;padding:2px 10px;font-size:12.5px;font-weight:500;color:var(--accent);cursor:pointer;white-space:nowrap}
+.flow-btn:hover{background:var(--accent-soft);border-color:transparent}
+.quiet .flow-btn{padding:0 8px;font-size:11.5px}
+.flow-bg{position:fixed;inset:0;background:rgba(10,20,26,.38);z-index:20}
+.flow{position:fixed;top:0;right:0;bottom:0;width:min(460px,100%);background:var(--surface);border-left:1px solid var(--line);z-index:21;display:flex;flex-direction:column;box-shadow:-10px 0 28px rgba(0,0,0,.14)}
+.flow header{display:flex;align-items:flex-start;gap:10px;padding:16px 18px 12px;border-bottom:1px solid var(--line)}
+.flow header>div{flex:1;min-width:0;display:flex;flex-direction:column;gap:8px}
+.flow-x{background:none;border:0;font-size:26px;line-height:1;cursor:pointer;color:var(--muted);padding:0 4px}
+.flow-nav{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--muted);flex-wrap:wrap}
+.flow-nav button{background:var(--sunk);border:1px solid var(--line);border-radius:6px;padding:2px 9px;cursor:pointer;font-size:12.5px}
+.flow-nav button:disabled{opacity:.4;cursor:not-allowed}
+.flow-steps{list-style:none;margin:0;padding:16px 18px 4px;overflow-y:auto;flex:1}
+.fs{display:grid;grid-template-columns:52px 14px minmax(0,1fr);gap:0 10px}
+.fs-t{font-size:11.5px;color:var(--muted);text-align:right;line-height:1.25;padding-top:1px}
+.fs-t b{display:block;font-family:var(--f-mono);font-size:15px;color:var(--ink);font-weight:500}
+.fs-d{position:relative}
+.fs-d::before{content:"";position:absolute;left:6px;top:0;bottom:0;width:2px;background:var(--line)}
+.fs:first-child .fs-d::before{top:10px} .fs:last-child .fs-d::before{bottom:auto;height:10px}
+.fs-d::after{content:"";position:absolute;left:1px;top:5px;width:12px;height:12px;border-radius:50%;background:var(--surface);border:2px solid var(--muted)}
+.fs.red .fs-d::after{background:var(--red);border-color:var(--red)} .fs.orange .fs-d::after{background:var(--orange);border-color:var(--orange)} .fs.green .fs-d::after{background:var(--green);border-color:var(--green)}
+.fs.none .fs-d::after{border-style:dashed;border-color:var(--line)}
+.fs-b{padding-bottom:20px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.fs.cur .fs-b{background:var(--accent-soft);border-radius:8px;padding:8px 10px;margin-bottom:12px}
+.fs-h{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.fs-b p{margin:0;font-size:14px;line-height:1.5}
+.fs-mv{display:flex;flex-wrap:wrap;gap:4px}
+.fs-mv span{font-family:var(--f-mono);font-size:12px;border:1px solid var(--line);border-radius:6px;padding:0 6px;background:var(--surface)}
+.fs-mv .bad{color:var(--hi)} .fs-mv .good{color:var(--green)}
+.fs-n{margin:0;padding:0;list-style:none;font-size:12.5px;color:var(--accent)}
+.fs-go{margin-left:auto;background:none;border:0;color:var(--accent);font-size:12.5px;cursor:pointer;padding:0;font-weight:500}
+.fs-cur{font-size:11.5px;color:var(--accent);font-weight:700}
+.flow .foot{padding:8px 18px 14px;margin:0;border-top:1px solid var(--line)}
+@media (max-width:640px){.flow{top:auto;width:100%;height:88vh;border-left:0;border-top:1px solid var(--line);border-radius:14px 14px 0 0}}
 .ncard .nv2 .sec{max-width:none;margin-top:0}
 .nv2{display:flex;flex-direction:column;gap:14px;margin-top:6px}
 .tl2 li.warn{color:var(--orange);font-weight:700}
@@ -269,6 +311,7 @@ const CBC_UNIT = /^(10x\d+\/(L|μL)|K\/μL)$/;   // CBC cell-count units: shown 
 const lines = (txt, cls) => { const arr = String(txt||"").split(/\n+/).map(s=>s.trim()).filter(Boolean); return arr.length ? `<ul class="lines ${cls||""}">${arr.map(l=>`<li>${esc(l)}</li>`).join("")}</ul>` : `<p class="empty">기록 없음</p>`; };
 const slug = n => "p-" + Array.from(n).map(c=>c.charCodeAt(0).toString(36)).join("");
 
+const flowBtn = n => `<button type="button" class="flow-btn" data-flow="${esc(n)}" title="같은 환자의 07→12→21시 흐름">하루 흐름 ›</button>`;
 let state = {filter:"all", q:"", report:null, view:(()=>{try{return localStorage.getItem("samc-view")||"prio"}catch(_){return "prio"}})()};
 
 function chart(c){
@@ -346,7 +389,7 @@ function card2(p, d){
   const k = p.card, doc = doctorOf(p);
   const code = /DNR/.test(p.meta) ? `<span class="chip dnr">DNR</span>` : (/CPR/.test(p.meta)?`<span class="chip">CPR</span>`:"");
   return `<details class="card v2 ${p.priority}" id="${slug(p.name)}" data-pr="${p.priority}" data-name="${esc(p.name)}" open>
-  <summary><div class="c-head"><span class="chip ${p.priority}"><span class="dot"></span>${PR[p.priority]||p.priority}</span><h3>${esc(p.name)}</h3>${doc?`<span class="chip doc">주치의 ${esc(doc)}</span>`:""}${k.subDoctor?`<span class="chip">부 ${esc(k.subDoctor)}</span>`:""}${code}</div>
+  <summary><div class="c-head"><span class="chip ${p.priority}"><span class="dot"></span>${PR[p.priority]||p.priority}</span><h3>${esc(p.name)}</h3>${doc?`<span class="chip doc">주치의 ${esc(doc)}</span>`:""}${k.subDoctor?`<span class="chip">부 ${esc(k.subDoctor)}</span>`:""}${code}${flowBtn(p.name)}</div>
   <div class="facts-line">${esc(k.facts||"")}${k.dx?` · <b>${esc(k.dx)}</b>`:""}</div>
   <p class="one">${esc(p.snapshot)}</p></summary>
   <div class="c-body">${cardBody(k, d)}</div></details>`;
@@ -361,7 +404,7 @@ function card(p, d){
   const consult = c ? `<div class="blk full"><h4>상담·결정</h4><div class="consult"><div class="who">${esc(c.recordedAt||"")} · ${esc(c.doctor||"")} · ${esc(c.source||"")}</div><p>${esc(c.summary)}</p>${(c.decisions||[]).length?lines(c.decisions.join("\n")):""}</div></div>` : "";
   const sched = "";
   return `<details class="card ${p.priority}" id="${slug(p.name)}" data-pr="${p.priority}" data-name="${esc(p.name)}" open>
-  <summary><div class="c-head"><span class="chip ${p.priority}"><span class="dot"></span>${PR[p.priority]||p.priority}</span><h3>${esc(p.name)}</h3>${cpr}</div>
+  <summary><div class="c-head"><span class="chip ${p.priority}"><span class="dot"></span>${PR[p.priority]||p.priority}</span><h3>${esc(p.name)}</h3>${cpr}${flowBtn(p.name)}</div>
   <div class="c-meta">${esc(p.meta)}</div><div class="c-snap">${esc(p.snapshot)}</div></summary>
   <div class="c-body">
     <div class="blk"><h4>현재 상태·바이탈</h4>${vit?`<div class="vitals">${vit}</div>`:""}${lines(p.current)}</div>
@@ -413,29 +456,69 @@ function renderNight(r){
   const dnr = x => x.dnr ? '<span class="chip dnr">DNR</span>' : "";
   const doc = x => x.doctor ? `<span class="chip doc">주치의 ${esc(x.doctor)}</span>` : "";
   const nts = x => (x.notes||[]).length ? `<div class="hnote"><b>주의·인계</b>${lines(x.notes.join("\n"))}</div>` : "";
+  // ---- 응급 사건 띠 (2026-12-06): r.critical 있으면 그것, 없으면 핵심 문장 중 사망·CPR·호흡정지 문장을 옮겨옴 ----
+  const crit = criticalOf(r);
+  const cchip = x => { const c = crit.items.find(i=>i.name===x.name); return c ? `<span class="chip ck">${esc(c.kind)}</span>` : ""; };
+  const band = crit.items.length ? `<section class="crit" aria-label="응급 사건"><h2>응급 사건 <small>먼저 확인</small></h2><ul>${crit.items.map(c=>{
+      const rest = c.name && c.text.startsWith(c.name) ? c.text.slice(c.name.length) : (c.text ? ` — ${c.text}` : "");
+      return `<li><span class="chip ck">${esc(c.kind)}</span>${c.time?`<span class="num">${esc(c.time)}</span>`:""}<span>${c.name?`<a href="#${slug(c.name)}">${esc(c.name)}</a>`:""}${esc(rest)}</span></li>`; }).join("")}</ul></section>` : "";
+  const heads = (r.headline||[]).filter(h=>!crit.fromHead.includes(h));
   // card (2026-12-01 가독성 형식) 있으면 공통 본문, 없으면 예전 줄글 형식
-  const admCard = a => `<article class="ncard new"><div class="c-head"><span class="chip red">${L.chipAdm}${a.time?` ${esc(a.time)}`:""}</span><h3>${esc(a.name)}</h3>${dnr(a)}<span class="chip doc big">${L.doc} ${esc(a.doctor||"미정")}</span></div>
+  const admCard = a => `<article class="ncard new" id="${slug(a.name)}"><div class="c-head"><span class="chip red">${L.chipAdm}${a.time?` ${esc(a.time)}`:""}</span><h3>${esc(a.name)}</h3>${cchip(a)}${dnr(a)}<span class="chip doc big">${L.doc} ${esc(a.doctor||"미정")}</span>${flowBtn(a.name)}</div>
       <div class="c-meta">${esc(a.card.facts||a.meta||"")}${a.card.dx?` · <b>${esc(a.card.dx)}</b>`:""}</div><p class="one">${esc(a.reason||"")}</p><div class="nv2">${cardBody(Object.assign({titles:{todo:L.todoCard}}, a.card), {})}</div>${nts(a)}</article>`;
-  const evCard = e => `<article class="ncard ${e.priority}"><div class="c-head"><span class="chip ${e.priority==="watch"?"":e.priority}"><span class="dot"></span>${SEV[e.priority]||"주의"}</span><h3>${esc(e.name)}</h3>${dnr(e)}${doc(e)}</div>
+  const evCard = e => `<article class="ncard ${e.priority}" id="${slug(e.name)}"><div class="c-head"><span class="chip ${e.priority==="watch"?"":e.priority}"><span class="dot"></span>${SEV[e.priority]||"주의"}</span><h3>${esc(e.name)}</h3>${cchip(e)}${dnr(e)}${doc(e)}${flowBtn(e.name)}</div>
       <div class="c-meta">${esc(e.card.facts||e.meta||"")}${e.card.dx?` · <b>${esc(e.card.dx)}</b>`:""}</div><p class="one">${esc(e.summary)}</p><div class="nv2">${cardBody(Object.assign({titles:{todo:L.todoCard}}, e.card), {chart:e.chart})}</div>${nts(e)}</article>`;
-  const adm = (r.newAdmissions||[]).filter(pass).map(a=> a.card ? admCard(a) : `<article class="ncard new"><div class="c-head"><span class="chip red">${L.chipAdm}${a.time?` ${esc(a.time)}`:""}</span><h3>${esc(a.name)}</h3>${dnr(a)}<span class="chip doc big">${L.doc} ${esc(a.doctor||"미정")}</span></div>
-      <div class="c-meta">${esc(a.meta||"")}</div><p class="c-snap">${esc(a.reason||"")}</p>${a.history?`<h4>내원 경위·검사 소견</h4>${lines(a.history)}`:""}${a.treatment?`<h4>응급·입원 처치</h4>${lines(a.treatment)}`:""}${a.current?`<h4>${L.stat}</h4>${lines(a.current)}`:""}${labsBlock(a.labs)}${a.plan?`<h4>계획</h4>${lines(a.plan)}`:""}${nts(a)}</article>`).join("");
-  const ev = (r.events||[]).filter(pass).map(e=> e.card ? evCard(e) : `<article class="ncard ${e.priority}"><div class="c-head"><span class="chip ${e.priority==="watch"?"":e.priority}"><span class="dot"></span>${SEV[e.priority]||"주의"}</span><h3>${esc(e.name)}</h3>${dnr(e)}${doc(e)}</div>
+  const admOne = a => a.card ? admCard(a) : `<article class="ncard new" id="${slug(a.name)}"><div class="c-head"><span class="chip red">${L.chipAdm}${a.time?` ${esc(a.time)}`:""}</span><h3>${esc(a.name)}</h3>${cchip(a)}${dnr(a)}<span class="chip doc big">${L.doc} ${esc(a.doctor||"미정")}</span>${flowBtn(a.name)}</div>
+      <div class="c-meta">${esc(a.meta||"")}</div><p class="c-snap">${esc(a.reason||"")}</p>${a.history?`<h4>내원 경위·검사 소견</h4>${lines(a.history)}`:""}${a.treatment?`<h4>응급·입원 처치</h4>${lines(a.treatment)}`:""}${a.current?`<h4>${L.stat}</h4>${lines(a.current)}`:""}${labsBlock(a.labs)}${a.plan?`<h4>계획</h4>${lines(a.plan)}`:""}${nts(a)}</article>`;
+  const evOne = e => e.card ? evCard(e) : `<article class="ncard ${e.priority}" id="${slug(e.name)}"><div class="c-head"><span class="chip ${e.priority==="watch"?"":e.priority}"><span class="dot"></span>${SEV[e.priority]||"주의"}</span><h3>${esc(e.name)}</h3>${cchip(e)}${dnr(e)}${doc(e)}${flowBtn(e.name)}</div>
       <div class="c-meta">${esc(e.meta||"")}</div><p class="c-snap">${esc(e.summary)}</p>
-      <div class="nbody"><div>${lines((e.timeline||[]).join("\n"))}${nts(e)}</div>${e.chart?`<div class="charts">${chart(e.chart)}</div>`:""}</div>${labsBlock(e.labs)}</article>`).join("");
-  const quiet = (r.quiet||[]).filter(pass).map(q=>`<li><b>${esc(q.name)}</b>${q.dnr?' <span class="chip dnr">DNR</span>':""} <span class="u">${esc(q.doctor||"")}</span>${q.note?`<span class="qn">${esc(q.note)}</span>`:'<span class="qn u">특이사항 없음</span>'}${(q.notes||[]).map(n=>`<span class="qn qh">▸ ${esc(n)}</span>`).join("")}</li>`).join("");
+      <div class="nbody"><div>${lines((e.timeline||[]).join("\n"))}${nts(e)}</div>${e.chart?`<div class="charts">${chart(e.chart)}</div>`:""}</div>${labsBlock(e.labs)}</article>`;
+  const qOne = q => `<li id="${slug(q.name)}"><b>${esc(q.name)}</b>${q.dnr?' <span class="chip dnr">DNR</span>':""} <span class="u">${esc(q.doctor||"")}</span>${flowBtn(q.name)}${q.note?`<span class="qn">${esc(q.note)}</span>`:'<span class="qn u">특이사항 없음</span>'}${(q.notes||[]).map(n=>`<span class="qn qh">▸ ${esc(n)}</span>`).join("")}</li>`;
+  // ---- 보기 방식 (2026-12-06): 기본(구분별) / 주치의별(주치의마다 신규→특이→변화없음) / 가나다순(구분 안에서 이름순, VetSync와 같게 접두어 포함) ----
+  const byDoc = state.view === "doc", byName = state.view === "name";
+  const srt = l => byName ? [...l].sort((a,b)=>a.name.localeCompare(b.name,"ko")) : l;
+  const A = srt((r.newAdmissions||[]).filter(pass)), E = srt((r.events||[]).filter(pass)), Q = srt((r.quiet||[]).filter(pass));
+  const dk = x => x.doctor || "";
+  const gkeys = [...docs]; if (all.some(x=>!x.doctor)) gkeys.push("");
+  const groups = gkeys.map(d=>({d, a:A.filter(x=>dk(x)===d), e:E.filter(x=>dk(x)===d), q:Q.filter(x=>dk(x)===d)})).filter(g=>g.a.length+g.e.length+g.q.length);
+  const gid = d => "doc-" + slug(d||"미지정");
+  const gn = g => g.a.length+g.e.length+g.q.length;
+  const gchips = g => `${g.a.length?`<span class="chip red">${L.chipAdm} <b>${g.a.length}</b></span>`:""}${g.e.length?`<span class="chip orange"><span class="dot"></span>특이사항 <b>${g.e.length}</b></span>`:""}${g.q.length?`<span class="chip green"><span class="dot"></span>변화 없음 <b>${g.q.length}</b></span>`:""}`;
+  const jump = byDoc ? `<nav class="dg-jump" aria-label="주치의 바로가기">${groups.map(g=>{ const hot = g.a.length + g.e.filter(e=>e.priority==="red").length;
+      return `<a href="#${gid(g.d)}" class="chip ${hot?"red":""}">${esc(g.d||"미지정")} <b>${gn(g)}</b>${g.a.length?` · 신규 ${g.a.length}`:""}</a>`; }).join("")}</nav>` : "";
+  const quietPanel = (l, h) => `<section class="panel"><h2>${h} <small>${L.quietSub}</small></h2><ul class="quiet">${l.map(qOne).join("") || '<li class="empty">해당 없음</li>'}</ul></section>`;
+  const body = byDoc
+    ? (groups.map(g=>`<section class="dg" id="${gid(g.d)}"><div class="dg-head"><h2>주치의 ${esc(g.d||"미지정")} <small>${gn(g)}명</small></h2><div class="dg-chips">${gchips(g)}</div></div>
+        ${g.a.map(admOne).join("")}${g.e.map(evOne).join("")}${g.q.length?quietPanel(g.q,"특이사항 없음"):""}</section>`).join("") || '<div class="panel empty">해당 환자가 없습니다.</div>')
+    : `<section class="panel"><h2>${L.adm} <small>${L.admSub}</small></h2>${A.map(admOne).join("") || `<p class="empty">${L.noAdm}</p>`}</section>
+  <section class="nlist"><h2 class="sec">${L.evt}</h2>${E.map(evOne).join("") || '<div class="panel empty">특이사항 있는 환자가 없습니다.</div>'}</section>
+  ${quietPanel(Q, "특이사항 없음")}`;
   $("#app").innerHTML = `
   ${r.sample?'<div class="panel sample">샘플 보고서입니다 — 11월 29일 밤 차트로 만든 예시입니다. 12월 1일부터 매일 07시에 자동 작성됩니다.</div>':""}
+  ${band}
   <div class="two">
-    <section class="panel"><h2>${L.key}</h2><ul class="alerts">${(r.headline||[]).map(h=>`<li style="color:var(--orange)"><span class="dot"></span><span style="color:var(--ink)">${esc(h)}</span></li>`).join("")}</ul></section>
+    <section class="panel"><h2>${L.key}</h2>${heads.length?`<ul class="alerts">${heads.map(h=>`<li style="color:var(--orange)"><span class="dot"></span><span style="color:var(--ink)">${esc(h)}</span></li>`).join("")}</ul>`:'<p class="empty">위 응급 사건 외 핵심 사항 없음</p>'}</section>
     <section class="panel"><h2>${L.todo}</h2>${lines((r.morning||r.tonight||[]).join("\n"),"todo")}</section>
   </div>
-  <div class="tools"><select id="doc" aria-label="주치의 필터"><option value="">주치의 전체</option>${docs.map(d=>`<option value="${esc(d)}" ${state.doc===d?"selected":""}>${esc(d)} (${all.filter(x=>x.doctor===d).length})</option>`).join("")}</select></div>
-  <section class="panel"><h2>${L.adm} <small>${L.admSub}</small></h2>${adm || `<p class="empty">${L.noAdm}</p>`}</section>
-  <section class="nlist"><h2 class="sec">${L.evt}</h2>${ev || '<div class="panel empty">특이사항 있는 환자가 없습니다.</div>'}</section>
-  <section class="panel"><h2>특이사항 없음 <small>${L.quietSub}</small></h2><ul class="quiet">${quiet || '<li class="empty">해당 없음</li>'}</ul></section>
+  <div class="tools"><div class="seg" role="group" aria-label="보기 방식"><button type="button" data-view="prio" aria-pressed="${!byDoc&&!byName}">기본</button><button type="button" data-view="doc" aria-pressed="${byDoc}">주치의별</button><button type="button" data-view="name" aria-pressed="${byName}">가나다순</button></div>
+    <select id="doc" aria-label="주치의 필터"><option value="">주치의 전체</option>${docs.map(d=>`<option value="${esc(d)}" ${state.doc===d?"selected":""}>${esc(d)} (${all.filter(x=>x.doctor===d).length})</option>`).join("")}</select></div>
+  ${jump}
+  ${body}
   <p class="foot">${esc(r.note||"")}</p>`;
   $("#doc").onchange=e=>{state.doc=e.target.value;render();};
+  document.querySelectorAll("[data-view]").forEach(b=>b.onclick=()=>{state.view=b.dataset.view; try{localStorage.setItem("samc-view",state.view)}catch(_){} render();});
+  smoothLinks(".dg-jump a, .crit a");
+}
+const smoothLinks = sel => document.querySelectorAll(sel).forEach(a=>a.onclick=ev=>{ev.preventDefault(); const el=document.getElementById(a.getAttribute("href").slice(1)); if(el){ if(el.tagName==="DETAILS") el.open=true; el.scrollIntoView({behavior:"smooth",block:"start"}); }});
+// 응급 사건: 보고서에 critical:[{name,time,kind,text}] 있으면 그대로, 없으면 headline에서 사망·CPR 시행·호흡/심정지 문장을 찾음 ("CPR→DNR 변경" 같은 코드 변경은 제외)
+const CRIT = /사망|폐사|심정지|호흡\s*정지|CPR\s*(진행|시행|실시|중|시작)|소생술|안락사|DOA/;
+function criticalOf(r){
+  const all = [...(r.newAdmissions||[]), ...(r.events||[]), ...(r.quiet||[]), ...(r.patients||[])];
+  if (Array.isArray(r.critical)) return {items: r.critical.map(c=>({name:c.name||"", time:c.time||"", kind:c.kind||"응급", text:c.text||""})), fromHead: []};
+  const hl = (r.headline||[]).filter(h=>CRIT.test(h));
+  const nameIn = h => all.map(x=>x.name).filter(n=>n && String(h).startsWith(n)).sort((a,b)=>b.length-a.length)[0] || "";
+  return {fromHead: hl, items: hl.map(h=>({name:nameIn(h), time:"", text:h,
+    kind: /사망|폐사|안락사|DOA/.test(h) ? "사망" : /CPR|소생술|심정지|호흡\s*정지/.test(h) ? "CPR" : "응급"}))};
 }
 
 function renderDay(r){
@@ -526,13 +609,87 @@ async function decryptFile(entry){
   const pt = await crypto.subtle.decrypt({name:"AES-CBC", iv}, keys.enc, ct);
   return JSON.parse(new TextDecoder().decode(pt));
 }
+const cache = new Map();   // file -> Promise(report), 하루 흐름 패널이 여러 보고서를 읽을 때 재사용
+function getReport(entry){
+  if (!cache.has(entry.file)) { const p = decryptFile(entry); cache.set(entry.file, p); p.catch(()=>cache.delete(entry.file)); }
+  return cache.get(entry.file);
+}
 async function load(entry){
-  try{ state.report = await decryptFile(entry); state.doc=""; render(); window.scrollTo(0,0); }
+  try{ state.report = await decryptFile(entry); cache.set(entry.file, Promise.resolve(state.report)); state.doc=""; render(); window.scrollTo(0,0); }
   catch(e){
     if(e.message==="badpw"){ try{localStorage.removeItem(KEY_STORE)}catch(_){} keys=null; gate("비밀번호가 바뀌었거나 맞지 않습니다. 다시 입력해 주세요."); return; }
     $("#app").innerHTML = `<div class="err">${esc(kdate(entry.date))} ${entry.slot}시 보고서를 불러오지 못했습니다. 잠시 후 새로고침해 주세요.</div>`;
   }
 }
+// ---- 하루 흐름 (2026-12-06): 같은 환자를 전날 21시 → 07시 → 12시 → 21시 보고서에서 찾아 세로 타임라인으로 보여줌.
+// 기존 화면은 그대로 두고 옆 패널(모바일은 아래 시트)로만 띄움. 이름이 완전히 같은 환자만 같은 환자로 봄.
+const shiftDate = (s, n) => { const [y,m,d] = s.split("-").map(Number); const t = new Date(y, m-1, d+n);
+  return `${t.getFullYear()}-${String(t.getMonth()+1).padStart(2,"0")}-${String(t.getDate()).padStart(2,"0")}`; };
+const SLOT_NM = {"07":"야간", "12":"정오", "21":"저녁"};
+const flowSteps = D => [[shiftDate(D,-1),"21"], [D,"07"], [D,"12"], [D,"21"]];
+function pickPatient(r, name){
+  const eq = x => x && x.name === name;
+  const mv = c => (c && c.moves) || [];
+  if (r.patients){ const p = r.patients.find(eq); return p ? {tone:p.priority, tag:PR[p.priority]||"", line:p.snapshot, moves:mv(p.card), notes:[]} : null; }
+  const a = (r.newAdmissions||[]).find(eq); if (a) return {tone:"red", tag:`신규 입원${a.time?" "+a.time:""}`, line:a.reason, moves:mv(a.card), notes:a.notes||[]};
+  const e = (r.events||[]).find(eq);        if (e) return {tone:e.priority==="watch"?"":e.priority, tag:SEV[e.priority]||"주의", line:e.summary, moves:mv(e.card), notes:e.notes||[]};
+  const q = (r.quiet||[]).find(eq);         if (q) return {tone:"green", tag:"변화 없음", line:q.note||"특이사항 없음", moves:[], notes:q.notes||[]};
+  return null;
+}
+let flow = null;   // {name, date, from}
+function closeFlow(){
+  document.querySelectorAll(".flow, .flow-bg").forEach(n=>n.remove()); document.body.style.overflow = "";
+  const f = flow; flow = null; if (f && f.from && document.contains(f.from)) f.from.focus();
+}
+async function drawFlow(){
+  const f = flow; if (!f) return;
+  const steps = flowSteps(f.date);
+  const entryOf = ([d,s]) => meta.reports.find(x=>x.date===d && x.slot===s);
+  const dates = new Set(meta.reports.map(e=>e.date));
+  const hasPrev = [...dates].some(d=>d < f.date), hasNext = [...dates].some(d=>d > f.date);
+  const cur = state.report ? [state.report.reportDate, slotOf(state.report)] : ["",""];
+  const stepHtml = (st, body, tone) => `<li class="fs ${tone||""} ${st[0]===cur[0]&&st[1]===cur[1]?"cur":""}"><div class="fs-t">${kday(st[0])}<b>${st[1]}시</b></div><div class="fs-d"></div><div class="fs-b">${body}</div></li>`;
+  const box = $(".flow");
+  box.innerHTML = `<header><div><h2 id="flow-t">${esc(f.name)} <small>하루 흐름</small></h2>
+      <div class="flow-nav"><button type="button" data-shift="-1" ${hasPrev?"":"disabled"}>‹ 전날</button><span>${kday(steps[0][0])} 21시 → ${kday(f.date)} 21시</span><button type="button" data-shift="1" ${hasNext?"":"disabled"}>다음날 ›</button></div></div>
+      <button type="button" class="flow-x" aria-label="닫기">×</button></header>
+    <ol class="flow-steps">${steps.map(st=>stepHtml(st, '<p class="empty">불러오는 중…</p>', "none")).join("")}</ol>
+    <p class="foot">각 시간대 보고서에서 이름이 같은 환자를 찾아 그대로 옮겼습니다. 자세한 내용은 ‘보고서에서 보기’.</p>`;
+  box.querySelector(".flow-x").onclick = closeFlow;
+  box.querySelectorAll("[data-shift]").forEach(b=>b.onclick=()=>{ flow.date = shiftDate(flow.date, +b.dataset.shift); drawFlow(); });
+  box.querySelector(".flow-x").focus();
+  const results = await Promise.all(steps.map(async st => { const e = entryOf(st); if (!e) return {st, miss:"보고서 없음"};
+    try { const r = await getReport(e); return {st, r, p: pickPatient(r, f.name)}; } catch(_) { return {st, miss:"불러오지 못함"}; } }));
+  if (flow !== f) return;   // 그 사이 닫았거나 날짜를 바꿈
+  let died = "";   // 앞 단계에서 사망 기록이 있으면 이후 '명단에 없음'을 사망으로 표시
+  box.querySelector(".flow-steps").innerHTML = results.map(({st, r, p, miss}) => {
+    if (!miss && !p && died) return stepHtml(st, `<div class="fs-h"><span class="u">${SLOT_NM[st[1]]}</span></div><p class="empty">${died} 사망 기록 이후 — 명단에 없음</p>`, "none");
+    if (miss) return stepHtml(st, `<div class="fs-h"><span class="u">${SLOT_NM[st[1]]}</span></div><p class="empty">${miss}</p>`, "none");
+    const isCur = st[0]===cur[0] && st[1]===cur[1];
+    const go = isCur ? '<span class="fs-cur">지금 보는 보고서</span>' : `<button type="button" class="fs-go" data-goto="${st[0]}|${st[1]}">보고서에서 보기 ›</button>`;
+    if (!p) return stepHtml(st, `<div class="fs-h"><span class="u">${SLOT_NM[st[1]]}</span>${isCur?go:""}</div><p class="empty">이 보고서 명단에 없음 (입원 전 또는 퇴원)</p>`, "none");
+    const c = (r.reportType==="night"||r.reportType==="evening") ? criticalOf(r).items.find(i=>i.name===f.name) : null;
+    if (c && c.kind === "사망") died = `${kday(st[0])} ${st[1]}시 보고서`;
+    const moves = p.moves.slice(0,4).map(m=>`<span class="${esc(m.tone||"")}">${esc(m.label)} ${m.from!=null&&m.from!==""?`${esc(m.from)}→`:""}${esc(m.to)}</span>`).join("");
+    return stepHtml(st, `<div class="fs-h"><span class="chip ${esc(p.tone)}">${p.tone?'<span class="dot"></span>':""}${esc(p.tag)}</span>${c?`<span class="chip ck">${esc(c.kind)}</span>`:""}<span class="u">${SLOT_NM[st[1]]}</span>${go}</div>
+      <p>${esc(p.line||"")}</p>${moves?`<div class="fs-mv">${moves}</div>`:""}${p.notes.length?`<ul class="fs-n">${p.notes.slice(0,3).map(n=>`<li>▸ ${esc(n)}</li>`).join("")}</ul>`:""}`, p.tone);
+  }).join("");
+  box.querySelectorAll("[data-goto]").forEach(b=>b.onclick=async()=>{ const [d,s] = b.dataset.goto.split("|"); const e = meta.reports.find(x=>x.date===d && x.slot===s); const name = flow.name;
+    closeFlow(); if (!e) return; state.filter = "all"; state.q = ""; await load(e);
+    const el = document.getElementById(slug(name)); if (el) { if (el.tagName==="DETAILS") el.open = true; el.scrollIntoView({behavior:"smooth", block:"start"}); } });
+}
+function openFlow(name, from){
+  closeFlow();
+  flow = {name, date: state.report ? state.report.reportDate : meta.reports[0].date, from};
+  document.body.insertAdjacentHTML("beforeend", `<div class="flow-bg"></div><aside class="flow" role="dialog" aria-modal="true" aria-labelledby="flow-t"></aside>`);
+  document.body.style.overflow = "hidden";
+  $(".flow-bg").onclick = closeFlow;
+  drawFlow();
+}
+document.addEventListener("click", ev => { const b = ev.target.closest && ev.target.closest("[data-flow]"); if (!b) return; ev.preventDefault(); ev.stopPropagation(); openFlow(b.dataset.flow, b); }, true);
+const setBarH = () => { const t = document.querySelector(".top"); if (t) document.documentElement.style.setProperty("--barh", Math.ceil(t.getBoundingClientRect().height) + "px"); };
+window.addEventListener("resize", setBarH); new ResizeObserver(setBarH).observe(document.querySelector(".top"));
+document.addEventListener("keydown", ev => { if (ev.key === "Escape" && flow) closeFlow(); });
 // newest published first: date desc, then 12 before 07 on the same date
 const normalize = list => list.map(e=>({date:e.date, slot:e.slot||"12", file:e.file||`${e.date}.enc.json`}))
   .sort((a,b)=> b.date.localeCompare(a.date) || b.slot.localeCompare(a.slot));
