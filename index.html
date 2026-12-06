@@ -129,7 +129,7 @@ th{font-size:12px;color:var(--muted);font-weight:500;white-space:nowrap}
 
 /* patient cards */
 .cards{display:flex;flex-direction:column;gap:14px}
-.card{background:var(--surface);border:1px solid var(--line);border-left:6px solid var(--line);border-radius:10px;scroll-margin-top:calc(var(--barh,90px) + 10px)}
+.card{background:var(--surface);border:1px solid var(--line);border-left:6px solid var(--line);border-radius:10px;scroll-margin-top:calc(var(--barh,90px) + var(--navh,0px) + 10px)}
 .card.red{border-left-color:var(--red)} .card.orange{border-left-color:var(--orange)} .card.green{border-left-color:var(--green)}
 .card>summary{list-style:none;cursor:pointer;padding:14px 18px;display:flex;flex-direction:column;gap:6px}
 .card>summary::-webkit-details-marker{display:none}
@@ -213,7 +213,7 @@ th{font-size:12px;color:var(--muted);font-weight:500;white-space:nowrap}
 .dg-n{font-weight:500;color:var(--muted);font-size:12.5px}
 .dg-jump{display:flex;flex-wrap:wrap;gap:6px}
 .dg-jump a{text-decoration:none;color:inherit}
-.dg{display:flex;flex-direction:column;gap:14px;scroll-margin-top:calc(var(--barh,90px) + 10px)}
+.dg{display:flex;flex-direction:column;gap:14px;scroll-margin-top:calc(var(--barh,90px) + var(--navh,0px) + 10px)}
 .dg+.dg{margin-top:14px}
 .dg-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 14px;padding:4px 2px 0;border-top:2px solid var(--accent)}
 .dg-head h2{font-size:19px;padding-top:10px}
@@ -229,7 +229,24 @@ th{font-size:12px;color:var(--muted);font-weight:500;white-space:nowrap}
 .crit li{display:flex;gap:4px 8px;align-items:baseline;flex-wrap:wrap;font-size:14.5px}
 .crit a{color:inherit;font-weight:700}
 .chip.ck{background:var(--red);color:#fff;border-color:transparent;font-weight:700}
-.ncard,.quiet li{scroll-margin-top:calc(var(--barh,90px) + 10px)}
+.ncard,.quiet li{scroll-margin-top:calc(var(--barh,90px) + var(--navh,0px) + 10px)}
+/* 환자 바로가기 줄 (2026-12-06): 상세 카드 구간에 들어오면 상단 막대 아래에 고정, 지금 보는 환자 강조 + 이전/다음 */
+.pnav{position:fixed;left:0;right:0;top:var(--barh,90px);z-index:4;background:var(--surface);border-bottom:1px solid var(--line);box-shadow:0 6px 14px rgba(0,0,0,.07);transform:translateY(-110%);opacity:0;pointer-events:none;transition:transform .15s ease,opacity .15s ease}
+.pnav.on{transform:none;opacity:1;pointer-events:auto}
+.pnav-in{max-width:1180px;margin:0 auto;display:flex;align-items:center;gap:6px;padding:6px max(16px,env(safe-area-inset-left,0px))}
+.pn-s{position:relative;flex:1;min-width:0;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:1px 0}
+.pn-s::-webkit-scrollbar{display:none}
+.pn{flex:none;display:inline-flex;align-items:center;gap:5px;padding:3px 11px;border-radius:999px;border:1px solid var(--line);background:var(--surface);font-size:13px;font-weight:500;color:var(--ink);text-decoration:none;white-space:nowrap}
+.pn .dot{width:7px;height:7px;color:var(--muted)}
+.pn.red .dot{color:var(--red)} .pn.orange .dot{color:var(--orange)} .pn.green .dot{color:var(--green)}
+.pn:hover{background:var(--sunk)}
+.pn.on{background:var(--accent);color:#fff;border-color:transparent} .pn.on .dot{color:#fff}
+.pn-g{flex:none;align-self:center;font-size:11.5px;color:var(--muted);padding:0 2px 0 8px;border-left:2px solid var(--line);white-space:nowrap}
+.pn-s .pn-g:first-child{border-left:0;padding-left:0}
+.pn-b{flex:none;background:var(--sunk);border:1px solid var(--line);border-radius:8px;width:34px;height:30px;cursor:pointer;font-size:17px;line-height:1}
+.pn-b:disabled{opacity:.35;cursor:default}
+.pn-c{flex:none;font-family:var(--f-mono);font-size:12px;color:var(--muted);min-width:42px;text-align:center}
+@media (max-width:520px){.pn-c{display:none}}
 /* 하루 흐름 (07→12→21시 같은 환자, 2026-12-06) */
 .flow-btn{margin-left:auto;background:none;border:1px solid var(--line);border-radius:999px;padding:2px 10px;font-size:12.5px;font-weight:500;color:var(--accent);cursor:pointer;white-space:nowrap}
 .flow-btn:hover{background:var(--accent-soft);border-color:transparent}
@@ -293,6 +310,7 @@ th{font-size:12px;color:var(--muted);font-weight:500;white-space:nowrap}
   <div class="tally" id="tally"></div>
 </div></div>
 
+<nav class="pnav" id="pnav" aria-label="환자 바로가기"></nav>
 <main class="wrap" id="app" style="padding-top:18px">
   <div class="panel"><p class="empty">보고서를 불러오는 중입니다…</p></div>
 </main>
@@ -435,8 +453,8 @@ function render(){
   document.querySelectorAll("[data-slot]").forEach(b=>{ const has = (meta.reports||[]).some(e=>e.date===r.reportDate && e.slot===b.dataset.slot);
     b.disabled = !has; b.setAttribute("aria-pressed", String(b.dataset.slot===slot)); b.title = has ? "" : "이 날짜의 보고서가 아직 없습니다"; });
   const sel=$("#datesel"); if(sel.value!==r.reportDate) sel.value=r.reportDate;
-  if (r.reportType === "night" || r.reportType === "evening") return renderNight(r);
-  renderDay(r);
+  if (r.reportType === "night" || r.reportType === "evening") renderNight(r); else renderDay(r);
+  buildNav();
 }
 
 const SEV = {red:"긴급", orange:"주의", watch:"관찰"};
@@ -621,6 +639,52 @@ async function load(entry){
     $("#app").innerHTML = `<div class="err">${esc(kdate(entry.date))} ${entry.slot}시 보고서를 불러오지 못했습니다. 잠시 후 새로고침해 주세요.</div>`;
   }
 }
+// ---- 환자 바로가기 줄 (2026-12-06): 화면에 그려진 카드 순서(보기 방식·필터 반영) 그대로 이름 칩을 만들고,
+// 스크롤 위치로 지금 보는 환자를 강조. 카드 구간에 들어오면 상단 막대 아래에 고정되어 맨 위로 올라가지 않고 다른 환자로 이동.
+let navItems = [], navActive = -1, navClicked = -1, spyQ = false;
+const goEl = el => { if (el.tagName === "DETAILS") el.open = true; el.scrollIntoView({behavior:"smooth", block:"start"}); };
+function buildNav(){
+  const nav = $("#pnav");
+  navItems = [...document.querySelectorAll("#app .card[id], #app .ncard[id], #app .quiet li[id]")];
+  navActive = -1; navClicked = -1;
+  if (navItems.length < 2) { nav.classList.remove("on"); nav.innerHTML = ""; document.documentElement.style.setProperty("--navh","0px"); return; }
+  let lastG = null;
+  const chips = navItems.map((el, i) => {
+    const g = el.closest("section.dg");
+    const sep = g && g !== lastG ? `<span class="pn-g">${esc(((g.querySelector("h2")||{}).firstChild||{}).textContent||"").trim()}</span>` : "";
+    if (g) lastG = g;
+    const name = el.dataset.name || ((el.querySelector("h3, b")||{}).textContent || "");
+    const c = el.classList, tone = c.contains("red")||c.contains("new") ? "red" : c.contains("orange") ? "orange" : (c.contains("green")||el.tagName==="LI") ? "green" : "";
+    return `${sep}<a href="#${el.id}" class="pn ${tone}" data-i="${i}"><span class="dot"></span>${esc(name)}</a>`;
+  }).join("");
+  nav.innerHTML = `<div class="pnav-in"><button type="button" class="pn-b" data-step="-1" aria-label="이전 환자">‹</button><div class="pn-s">${chips}</div><span class="pn-c"></span><button type="button" class="pn-b" data-step="1" aria-label="다음 환자">›</button></div>`;
+  nav.querySelectorAll(".pn").forEach(a => a.onclick = ev => { ev.preventDefault(); navClicked = +a.dataset.i; setActive(navClicked); goEl(navItems[navClicked]); });
+  nav.querySelectorAll("[data-step]").forEach(b => b.onclick = () => { const i = Math.min(navItems.length-1, Math.max(0, navActive + +b.dataset.step)); navClicked = i; setActive(i); goEl(navItems[i]); });
+  document.documentElement.style.setProperty("--navh", nav.offsetHeight + "px");
+  spy();
+}
+function setActive(a){
+  if (a === navActive) return; navActive = a;
+  const nav = $("#pnav"), s = nav.querySelector(".pn-s"); if (!s) return;
+  s.querySelectorAll(".pn.on").forEach(x => x.classList.remove("on"));
+  const c = s.querySelector(`.pn[data-i="${a}"]`);
+  if (c) { c.classList.add("on"); s.scrollTo({left: c.offsetLeft - s.clientWidth/2 + c.offsetWidth/2, behavior:"smooth"}); }
+  nav.querySelector(".pn-c").textContent = a >= 0 ? `${a+1}/${navItems.length}` : "";
+  nav.querySelector('[data-step="-1"]').disabled = a <= 0;
+  nav.querySelector('[data-step="1"]').disabled = a >= navItems.length-1;
+}
+function spy(){
+  const nav = $("#pnav");
+  if (!navItems.length || !navItems[0].isConnected) { nav.classList.remove("on"); return; }
+  const line = document.querySelector(".top").getBoundingClientRect().height + nav.offsetHeight + 24;
+  nav.classList.toggle("on", navItems[0].getBoundingClientRect().top <= line + 60);
+  let a = -1; for (let i = 0; i < navItems.length; i++) { if (navItems[i].getBoundingClientRect().top <= line) a = i; else break; }
+  if (navClicked >= 0) a = navClicked;   // 이름·화살표로 이동한 환자는 (맨 아래라 끝까지 못 올라가도) 사용자가 직접 스크롤할 때까지 강조 유지
+  setActive(a);
+}
+["wheel", "touchstart", "keydown"].forEach(t => window.addEventListener(t, () => { navClicked = -1; }, {passive:true}));
+window.addEventListener("scroll", () => { if (!spyQ) { spyQ = true; requestAnimationFrame(() => { spyQ = false; spy(); }); } }, {passive:true});
+window.addEventListener("resize", () => { if (navItems.length) { document.documentElement.style.setProperty("--navh", $("#pnav").offsetHeight + "px"); spy(); } });
 // ---- 하루 흐름 (2026-12-06): 같은 환자를 전날 21시 → 07시 → 12시 → 21시 보고서에서 찾아 세로 타임라인으로 보여줌.
 // 기존 화면은 그대로 두고 옆 패널(모바일은 아래 시트)로만 띄움. 이름이 완전히 같은 환자만 같은 환자로 봄.
 const shiftDate = (s, n) => { const [y,m,d] = s.split("-").map(Number); const t = new Date(y, m-1, d+n);
