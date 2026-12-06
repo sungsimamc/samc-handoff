@@ -206,6 +206,22 @@ th{font-size:12px;color:var(--muted);font-weight:500;white-space:nowrap}
 .mt td.ar{font-size:13px;color:var(--muted)} .mt td.ar.up{color:var(--hi)} .mt td.ar.down{color:var(--lo)}
 .ref{color:var(--muted);font-size:12px}
 .ncard .sec{margin-top:8px;max-width:560px}
+/* 주치의별 보기 */
+.board .dg-row th{background:var(--sunk);font-size:13.5px;color:var(--ink);font-weight:700;padding:8px 10px;white-space:normal}
+.board .dg-row a{color:inherit;text-decoration:none}
+.board .dg-row .chip{margin-left:4px;font-size:11.5px;padding:0 8px}
+.dg-n{font-weight:500;color:var(--muted);font-size:12.5px}
+.dg-jump{display:flex;flex-wrap:wrap;gap:6px}
+.dg-jump a{text-decoration:none;color:inherit}
+.dg{display:flex;flex-direction:column;gap:14px;scroll-margin-top:90px}
+.dg+.dg{margin-top:14px}
+.dg-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 14px;padding:4px 2px 0;border-top:2px solid var(--accent)}
+.dg-head h2{font-size:19px;padding-top:10px}
+.dg-chips{display:flex;gap:6px;flex-wrap:wrap}
+.dg-rounds{flex-basis:100%;background:var(--accent-soft);border-radius:8px;padding:8px 12px;font-size:14px}
+.dg-rounds b{color:var(--accent);font-size:12.5px;letter-spacing:.04em}
+.dg-rounds ul{margin:4px 0 0;padding-left:18px}
+.dg-rounds a{color:inherit;font-weight:700}
 .ncard .nv2 .sec{max-width:none;margin-top:0}
 .nv2{display:flex;flex-direction:column;gap:14px;margin-top:6px}
 .tl2 li.warn{color:var(--orange);font-weight:700}
@@ -253,7 +269,7 @@ const CBC_UNIT = /^(10x\d+\/(L|μL)|K\/μL)$/;   // CBC cell-count units: shown 
 const lines = (txt, cls) => { const arr = String(txt||"").split(/\n+/).map(s=>s.trim()).filter(Boolean); return arr.length ? `<ul class="lines ${cls||""}">${arr.map(l=>`<li>${esc(l)}</li>`).join("")}</ul>` : `<p class="empty">기록 없음</p>`; };
 const slug = n => "p-" + Array.from(n).map(c=>c.charCodeAt(0).toString(36)).join("");
 
-let state = {filter:"all", q:"", report:null};
+let state = {filter:"all", q:"", report:null, view:(()=>{try{return localStorage.getItem("samc-view")||"prio"}catch(_){return "prio"}})()};
 
 function chart(c){
   const pts = (c.points||[]).filter(p => typeof p.value === "number");
@@ -438,9 +454,30 @@ function renderDay(r){
   function t(x){return String(x)}
   const alerts = (Array.isArray(r.headline)?r.headline:[r.headline]).filter(Boolean).map(h=>`<li style="color:var(--${prio(h)})"><span class="dot"></span><span style="color:var(--ink)">${linkify(h)}</span></li>`).join("");
   const filtered = r.patients.filter(p => (state.filter==="all"||p.priority===state.filter) && (!state.doc || doctorOf(p)===state.doc) && (!state.q || p.name.includes(state.q) || p.meta.includes(state.q)));
-  const board = r.patients.map(p=>`<tr data-go="${slug(p.name)}" ${filtered.includes(p)?"":"hidden"}><td><span class="sev ${p.priority}"></span></td><td><div class="nm">${esc(p.name)} ${/DNR/.test(p.meta)?'<span class="chip dnr">DNR</span>':""}</div><div class="sub">${esc((p.meta.match(/(\S+구역-\d+|고양이-\d+|대형견-\d+|격리장\S*)/)||[""])[0])} · ${esc((p.meta.match(/주치의 (\S+)/)||["",""])[1])}</div></td><td>${esc(p.snapshot)}</td></tr>`).join("");
-  const rounds = (r.rounds||[]).map(x=>`<li>${linkify(x)}</li>`).join("");
-  const om = (r.omissions||[]).map(x=>`<li>${linkify(x)}</li>`).join("");
+  const ward = p => (p.meta.match(/(\S+구역-\d+|고양이-\d+|대형견-\d+|격리장\S*)/)||[""])[0];
+  const row = (p, showDoc) => `<tr data-go="${slug(p.name)}" ${filtered.includes(p)?"":"hidden"}><td><span class="sev ${p.priority}"></span></td><td><div class="nm">${esc(p.name)} ${/DNR/.test(p.meta)?'<span class="chip dnr">DNR</span>':""}</div><div class="sub">${esc(ward(p))}${showDoc?` · ${esc(doctorOf(p))}`:""}</div></td><td>${esc(p.snapshot)}</td></tr>`;
+  // ---- 주치의별 보기 (2026-12-06, 회진용): 주치의마다 묶고, 그 안은 긴급→주의→안정 순 ----
+  const byDoc = state.view === "doc";
+  const PO = {red:0, orange:1, green:2};
+  const groups = docs.map(d => ({d, list: r.patients.filter(p=>doctorOf(p)===d).sort((a,b)=>(PO[a.priority]??3)-(PO[b.priority]??3))}));
+  const noDoc = r.patients.filter(p=>!doctorOf(p)); if (noDoc.length) groups.push({d:"", list:noDoc});
+  const gid = d => "doc-" + slug(d||"미지정");
+  const cnt = l => ["red","orange","green"].map(k=>{const n=l.filter(p=>p.priority===k).length; return n?`<span class="chip ${k}"><span class="dot"></span>${PR[k]} <b>${n}</b></span>`:""}).join("");
+  const roundsOf = l => (r.rounds||[]).filter(x=>l.some(p=>String(x).startsWith(p.name)));
+  // 가나다순 (2026-12-06): VetSync 명단과 순서를 맞추려고 "(양)" 같은 접두어까지 포함한 이름 그대로 정렬
+  const byName = state.view === "name";
+  const nkey = p => p.name;
+  const ordered = byName ? [...r.patients].sort((a,b)=>nkey(a).localeCompare(nkey(b),"ko")) : r.patients;
+  const board = byDoc
+    ? groups.filter(g=>g.list.some(p=>filtered.includes(p))).map(g=>`<tr class="dg-row"><th colspan="3"><a href="#${gid(g.d)}">주치의 ${esc(g.d||"미지정")}</a> <span class="dg-n">${g.list.length}명</span> ${cnt(g.list)}</th></tr>${g.list.map(p=>row(p,false)).join("")}`).join("")
+    : ordered.map(p=>row(p,true)).join("");
+  const jump = byDoc ? `<nav class="dg-jump" aria-label="주치의 바로가기">${groups.filter(g=>g.list.some(p=>filtered.includes(p))).map(g=>{const red=g.list.filter(p=>p.priority==="red").length; return `<a href="#${gid(g.d)}" class="chip ${red?"red":""}">${esc(g.d||"미지정")} <b>${g.list.length}</b>${red?` · 긴급 ${red}`:""}</a>`;}).join("")}</nav>` : "";
+  const cardsHtml = byDoc
+    ? groups.map(g=>{ const l=g.list.filter(p=>filtered.includes(p)); if(!l.length) return ""; const rd=roundsOf(l);
+        return `<section class="dg" id="${gid(g.d)}"><div class="dg-head"><h2>주치의 ${esc(g.d||"미지정")} <small>${l.length}명</small></h2><div class="dg-chips">${cnt(l)}</div>
+          ${rd.length?`<div class="dg-rounds"><b>회진 확인</b><ul>${rd.map(x=>`<li>${linkify(x)}</li>`).join("")}</ul></div>`:""}</div>
+          ${l.map(p=>card(p,(r.patientDetails||{})[p.name])).join("")}</section>`; }).join("")
+    : ordered.filter(p=>filtered.includes(p)).map(p=>card(p,(r.patientDetails||{})[p.name])).join("");
   $("#app").innerHTML = `
   <div class="two">
     <section class="panel"><h2>입원 변동</h2><p class="chg-line">${esc(ac.summary||"")}</p>
@@ -449,14 +486,18 @@ function renderDay(r){
     <section class="panel"><h2>이번에 놓치면 안 되는 것</h2><ul class="alerts">${alerts}</ul></section>
   </div>
   <section class="panel"><h2>한눈 보드 <small>행을 누르면 상세로 이동</small></h2>
-    <div class="tools"><div class="seg" role="group" aria-label="우선도 필터">${["all","red","orange","green"].map(k=>`<button type="button" data-f="${k}" aria-pressed="${state.filter===k}">${k==="all"?"전체":PR[k]}</button>`).join("")}</div>
+    <div class="tools"><div class="seg" role="group" aria-label="보기 방식"><button type="button" data-view="prio" aria-pressed="${!byDoc&&!byName}">우선도순</button><button type="button" data-view="doc" aria-pressed="${byDoc}">주치의별</button><button type="button" data-view="name" aria-pressed="${byName}">가나다순</button></div>
+      <div class="seg" role="group" aria-label="우선도 필터">${["all","red","orange","green"].map(k=>`<button type="button" data-f="${k}" aria-pressed="${state.filter===k}">${k==="all"?"전체":PR[k]}</button>`).join("")}</div>
       <select id="doc" aria-label="주치의 필터"><option value="">주치의 전체</option>${docs.map(d=>`<option value="${esc(d)}" ${state.doc===d?"selected":""}>${esc(d)} (${r.patients.filter(p=>doctorOf(p)===d).length})</option>`).join("")}</select>
       <input id="q" type="search" placeholder="환자 이름·구역 검색" value="${esc(state.q)}" aria-label="환자 검색">
       <button type="button" class="ghost" id="fold">상세 모두 접기/펼치기</button></div>
+    ${jump}
     <div class="tbl-wrap"><table class="board"><thead><tr><th></th><th>환자</th><th>한 줄 요약</th></tr></thead><tbody>${board}</tbody></table></div></section>
-  <section class="cards">${filtered.map(p=>card(p,(r.patientDetails||{})[p.name])).join("") || '<div class="panel empty">조건에 맞는 환자가 없습니다.</div>'}</section>
+  <section class="cards">${cardsHtml || '<div class="panel empty">조건에 맞는 환자가 없습니다.</div>'}</section>
   <p class="foot">자료: VetSync(처치·바이탈) · IntoLink(혈액검사·차트)</p>`;
   document.querySelectorAll("[data-f]").forEach(b=>b.onclick=()=>{state.filter=b.dataset.f;render();});
+  document.querySelectorAll("[data-view]").forEach(b=>b.onclick=()=>{state.view=b.dataset.view; try{localStorage.setItem("samc-view",state.view)}catch(_){} render();});
+  document.querySelectorAll('.dg-row a, .dg-jump a').forEach(a=>a.onclick=ev=>{ev.preventDefault(); const el=document.getElementById(a.getAttribute("href").slice(1)); if(el) el.scrollIntoView({behavior:"smooth",block:"start"});});
   $("#doc").onchange=e=>{state.doc=e.target.value;render();};
   const q=$("#q"); q.oninput=()=>{state.q=q.value.trim(); const pos=q.selectionStart; render(); const n=$("#q"); n.focus(); try{n.setSelectionRange(pos,pos)}catch(e){}};
   $("#fold").onclick=()=>{const cs=[...document.querySelectorAll(".card")]; const anyOpen=cs.some(c=>c.open); cs.forEach(c=>c.open=!anyOpen);};
