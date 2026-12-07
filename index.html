@@ -133,22 +133,22 @@ thead th:first-child{border-top-left-radius:var(--r-md)} thead th:last-child{bor
 
 /* timeline */
 .tl{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(150px,1fr);gap:10px;overflow-x:auto;padding-bottom:4px}
-.tl-col{background:var(--sunk);border-radius:8px;padding:8px 10px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.tl-col{background:var(--sunk);border:1px solid var(--line);border-radius:var(--r-md);padding:8px 10px;display:flex;flex-direction:column;gap:6px;min-width:0}
 .tl-col h3{font-family:var(--f-mono);font-size:14px;font-weight:500;color:var(--accent)}
 .tl-col ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:5px;font-size:12.5px}
 .tl-col li b{font-weight:700}
 
 /* patient cards */
 .cards{display:flex;flex-direction:column;gap:14px}
-.card{background:var(--surface);border:1px solid var(--line);border-left:6px solid var(--line);border-radius:10px;scroll-margin-top:calc(var(--barh,90px) + var(--navh,0px) + 10px)}
+.card{background:var(--surface);border:1px solid var(--line);border-left:5px solid var(--line);border-radius:var(--r-lg);box-shadow:var(--sh1);scroll-margin-top:calc(var(--barh,90px) + var(--navh,0px) + 10px)}
 .card.red{border-left-color:var(--red)} .card.orange{border-left-color:var(--orange)} .card.green{border-left-color:var(--green)}
-.card>summary{list-style:none;cursor:pointer;padding:14px 18px;display:flex;flex-direction:column;gap:6px}
+.card>summary{list-style:none;cursor:pointer;padding:18px 22px 14px;display:flex;flex-direction:column;gap:6px}
 .card>summary::-webkit-details-marker{display:none}
 .c-head{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
 .c-head h3{font-size:18px}
 .c-meta{font-size:12.5px;color:var(--muted)}
 .c-snap{font-size:15px;font-weight:500;max-width:80ch}
-.c-body{padding:0 18px 16px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px 22px}
+.c-body{padding:0 22px 20px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px 22px}
 @media (max-width:860px){.c-body{grid-template-columns:1fr}}
 .blk{display:flex;flex-direction:column;gap:6px;min-width:0}
 .blk h4{margin:0;font-size:12px;letter-spacing:.06em;color:var(--muted);font-weight:700}
@@ -170,10 +170,10 @@ thead th:first-child{border-top-left-radius:var(--r-md)} thead th:last-child{bor
 .labs td.lo{color:var(--lo);font-weight:700}
 .labs .u{color:var(--muted);font-size:12px;font-weight:400}
 .labs td{font-size:14px}
-.tools select{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:5px 8px;font-size:13px}
+.tools select{background:var(--surface);border:1px solid var(--line-in);border-radius:var(--r-sm);padding:6px 10px;font-size:13px}
 .dev{font-size:11px;color:var(--muted)}
 .charts{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
-.chart{border:1px solid var(--line);border-radius:8px;padding:8px 10px 4px;min-width:0}
+.chart{border:1px solid var(--line);border-radius:var(--r-md);padding:10px 12px 4px;min-width:0;background:var(--surface)}
 .chart .ct{font-size:12.5px;font-weight:500;display:flex;justify-content:space-between;gap:6px}
 .chart svg{width:100%;height:auto;display:block}
 .consult{background:var(--accent-soft);border-radius:8px;padding:10px 12px;display:flex;flex-direction:column;gap:4px}
@@ -182,12 +182,17 @@ thead th:first-child{border-top-left-radius:var(--r-md)} thead th:last-child{bor
 .sched span{font-size:12.5px;background:var(--sunk);border-radius:6px;padding:2px 8px}
 .empty{color:var(--muted);font-size:13.5px}
 .foot{font-size:12.5px;color:var(--muted)}
-.gate{max-width:380px;margin:8vh auto 0;width:100%}
-.gate input{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:10px 12px;font-size:16px;width:100%}
-.gate button{background:var(--accent);color:#fff;border:0;border-radius:8px;padding:10px 12px;font-size:15px;font-weight:700;cursor:pointer}
+.gate{max-width:400px;margin:10vh auto 0;width:100%;padding:32px;box-shadow:var(--sh2);border-top:3px solid var(--brand-red)}
+.gate h2{font-size:22px}
+.gate p{margin:0;color:var(--ink-2)}
+.gate label{font-size:13px;font-weight:500;color:var(--muted)}
+.gate input{background:var(--surface);border:1px solid var(--line-in);border-radius:var(--r-sm);padding:10px 12px;font-size:16px;width:100%;min-height:44px}
+.gate input:focus{outline:0;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.gate button{background:var(--accent);color:#fff;border:0;border-radius:999px;padding:11px 16px;min-height:44px;font-size:15px;font-weight:600;cursor:pointer}
+.gate button:hover{background:var(--accent-press)}
 .gate button:disabled{opacity:.6}
-.err{background:var(--red-soft);color:var(--red);padding:12px 14px;border-radius:8px}
-@media (prefers-reduced-motion:no-preference){.card{transition:box-shadow .15s}.card:target{box-shadow:0 0 0 3px var(--accent)}}
+.err{background:var(--red-soft);color:var(--red);padding:12px 14px;border-radius:var(--r-md);border:1px solid var(--red)}
+@media (prefers-reduced-motion:no-preference){.card{transition:box-shadow .15s}.card:target{box-shadow:0 0 0 3px var(--accent),var(--sh2)}}
 
 /* ---- card v2 (schema 1.3, 2026-12-01 가독성 개선): 한 문장 → 변화 카드 → 표(바이탈·혈검) → 항목별 경과 → 치료 → 조건부 지시 → 시간순 확인 ---- */
 .card.v2>summary{gap:8px}
@@ -195,9 +200,9 @@ thead th:first-child{border-top-left-radius:var(--r-md)} thead th:last-child{bor
 .v2 .facts-line{font-size:13px;color:var(--muted)}
 .v2 .facts-line b{color:var(--ink);font-weight:500}
 .v2 .one{font-size:16.5px;font-weight:700;line-height:1.45;margin:0;max-width:72ch}
-.v2 .c-body{display:flex;flex-direction:column;gap:16px;padding:0 18px 18px}
+.v2 .c-body{display:flex;flex-direction:column;gap:18px;padding:0 22px 22px}
 .moves{display:flex;flex-wrap:wrap;gap:8px}
-.mv{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:10px;padding:6px 12px;min-width:118px}
+.mv{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:var(--r-md);background:var(--sunk);padding:8px 14px;min-width:124px}
 .mv .k{font-size:12px;color:var(--muted)}
 .mv .v{font-family:var(--f-mono);font-size:15px;white-space:nowrap}
 .mv .to{font-weight:700}
@@ -226,7 +231,7 @@ thead th:first-child{border-top-left-radius:var(--r-md)} thead th:last-child{bor
 .dg-jump a{text-decoration:none;color:inherit}
 .dg{display:flex;flex-direction:column;gap:14px;scroll-margin-top:calc(var(--barh,90px) + var(--navh,0px) + 10px)}
 .dg+.dg{margin-top:14px}
-.dg-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 14px;padding:4px 2px 0;border-top:2px solid var(--accent)}
+.dg-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 14px;padding:4px 2px 0;border-top:3px solid var(--accent)}
 .dg-head h2{font-size:19px;padding-top:10px}
 .dg-chips{display:flex;gap:6px;flex-wrap:wrap}
 .dg-rounds{flex-basis:100%;background:var(--accent-soft);border-radius:8px;padding:8px 12px;font-size:14px}
@@ -234,7 +239,7 @@ thead th:first-child{border-top-left-radius:var(--r-md)} thead th:last-child{bor
 .dg-rounds ul{margin:4px 0 0;padding-left:18px}
 .dg-rounds a{color:inherit;font-weight:700}
 /* 응급 사건 띠 (07·21시 맨 위 고정, 2026-12-06) */
-.crit{background:var(--red-soft);border:1px solid var(--red);border-left:6px solid var(--red);border-radius:10px;padding:12px 16px;display:flex;flex-direction:column;gap:8px}
+.crit{background:var(--red-soft);border:1px solid var(--red);border-left:5px solid var(--red);border-radius:var(--r-lg);box-shadow:var(--sh1);padding:12px 16px;display:flex;flex-direction:column;gap:8px}
 .crit h2{color:var(--red)}
 .crit ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
 .crit li{display:flex;gap:4px 8px;align-items:baseline;flex-wrap:wrap;font-size:14.5px}
@@ -242,7 +247,7 @@ thead th:first-child{border-top-left-radius:var(--r-md)} thead th:last-child{bor
 .chip.ck{background:var(--red);color:#fff;border-color:transparent;font-weight:700}
 .ncard,.quiet li{scroll-margin-top:calc(var(--barh,90px) + var(--navh,0px) + 10px)}
 /* 환자 바로가기 줄 (2026-12-06): 상세 카드 구간에 들어오면 상단 막대 아래에 고정, 지금 보는 환자 강조 + 이전/다음 */
-.pnav{position:fixed;left:0;right:0;top:var(--barh,90px);z-index:4;background:var(--surface);border-bottom:1px solid var(--line);box-shadow:0 6px 14px rgba(0,0,0,.07);transform:translateY(-110%);opacity:0;pointer-events:none;transition:transform .15s ease,opacity .15s ease}
+.pnav{position:fixed;left:0;right:0;top:var(--barh,90px);z-index:4;background:var(--surface);border-bottom:1px solid var(--line);box-shadow:var(--sh2);transform:translateY(-110%);opacity:0;pointer-events:none;transition:transform .15s ease,opacity .15s ease}
 .pnav.on{transform:none;opacity:1;pointer-events:auto}
 .pnav-in{max-width:1180px;margin:0 auto;display:flex;align-items:center;gap:6px;padding:6px max(16px,env(safe-area-inset-left,0px))}
 .pn-s{position:relative;flex:1;min-width:0;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:1px 0}
@@ -254,7 +259,7 @@ thead th:first-child{border-top-left-radius:var(--r-md)} thead th:last-child{bor
 .pn.on{background:var(--accent);color:#fff;border-color:transparent} .pn.on .dot{color:#fff}
 .pn-g{flex:none;align-self:center;font-size:11.5px;color:var(--muted);padding:0 2px 0 8px;border-left:2px solid var(--line);white-space:nowrap}
 .pn-s .pn-g:first-child{border-left:0;padding-left:0}
-.pn-b{flex:none;background:var(--sunk);border:1px solid var(--line);border-radius:8px;width:34px;height:30px;cursor:pointer;font-size:17px;line-height:1}
+.pn-b{flex:none;background:var(--surface);color:var(--accent);border:1px solid var(--line);border-radius:999px;width:34px;height:30px;cursor:pointer;font-size:17px;line-height:1}
 .pn-b:disabled{opacity:.35;cursor:default}
 .pn-c{flex:none;font-family:var(--f-mono);font-size:12px;color:var(--muted);min-width:42px;text-align:center}
 @media (max-width:520px){.pn-c{display:none}}
@@ -262,8 +267,8 @@ thead th:first-child{border-top-left-radius:var(--r-md)} thead th:last-child{bor
 .flow-btn{margin-left:auto;background:none;border:1px solid var(--line);border-radius:999px;padding:2px 10px;font-size:12.5px;font-weight:500;color:var(--accent);cursor:pointer;white-space:nowrap}
 .flow-btn:hover{background:var(--accent-soft);border-color:transparent}
 .quiet .flow-btn{padding:0 8px;font-size:11.5px}
-.flow-bg{position:fixed;inset:0;background:rgba(10,20,26,.38);z-index:20}
-.flow{position:fixed;top:0;right:0;bottom:0;width:min(460px,100%);background:var(--surface);border-left:1px solid var(--line);z-index:21;display:flex;flex-direction:column;box-shadow:-10px 0 28px rgba(0,0,0,.14)}
+.flow-bg{position:fixed;inset:0;background:rgba(13,37,61,.35);z-index:20}
+.flow{position:fixed;top:0;right:0;bottom:0;width:min(460px,100%);background:var(--surface);border-left:1px solid var(--line);z-index:21;display:flex;flex-direction:column;box-shadow:-12px 0 32px rgba(0,55,112,.14)}
 .flow header{display:flex;align-items:flex-start;gap:10px;padding:16px 18px 12px;border-bottom:1px solid var(--line)}
 .flow header>div{flex:1;min-width:0;display:flex;flex-direction:column;gap:8px}
 .flow-x{background:none;border:0;font-size:26px;line-height:1;cursor:pointer;color:var(--muted);padding:0 4px}
