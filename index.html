@@ -80,7 +80,10 @@ button,select,input{font:inherit;color:inherit}
 .quiet .u,.ncard .u{color:var(--muted);font-size:12px}
 .brand img{flex:none;border-radius:8px;background:#fff;padding:2px;box-shadow:0 0 0 1px var(--line)}
 .asof{font-size:12.5px;color:var(--muted)}
-.date-pick{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted)}
+.date-pick{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:13px;color:var(--muted)}
+.date-pick label{white-space:nowrap}
+.seg button{white-space:nowrap}
+@media (max-width:420px){.seg button{padding:5px 11px} .seg.slot{margin-left:0}}
 .date-pick select{background:var(--surface);color:var(--ink);border:1px solid var(--line-in);border-radius:var(--r-sm);padding:5px 10px;font-weight:500}
 .tally{display:flex;flex-wrap:wrap;gap:6px;margin-left:auto}
 .chip{display:inline-flex;align-items:center;gap:5px;border-radius:999px;padding:2px 10px;font-size:12.5px;font-weight:500;background:var(--sunk);color:var(--ink-2);border:1px solid var(--line);white-space:nowrap}
