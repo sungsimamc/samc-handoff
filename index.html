@@ -512,8 +512,8 @@ function renderNight(r){
       <div class="nbody"><div>${lines((e.timeline||[]).join("\n"))}${nts(e)}</div>${e.chart?`<div class="charts">${chart(e.chart)}</div>`:""}</div>${labsBlock(e.labs)}</article>`;
   const qOne = q => `<li id="${slug(q.name)}"><b>${esc(q.name)}</b>${q.dnr?' <span class="chip dnr">DNR</span>':""} <span class="u">${esc(q.doctor||"")}</span>${flowBtn(q.name)}${q.note?`<span class="qn">${esc(q.note)}</span>`:'<span class="qn u">특이사항 없음</span>'}${(q.notes||[]).map(n=>`<span class="qn qh">▸ ${esc(n)}</span>`).join("")}</li>`;
   // ---- 보기 방식 (2026-12-06): 기본(구분별) / 주치의별(주치의마다 신규→특이→변화없음) / 가나다순(구분 안에서 이름순, VetSync와 같게 접두어 포함) ----
-  const byDoc = state.view === "doc", byName = state.view === "name";
-  const srt = l => byName ? [...l].sort((a,b)=>a.name.localeCompare(b.name,"ko")) : l;
+  const byDoc = state.view === "doc", byName = state.view === "name", byCage = state.view === "cage";
+  const srt = l => byName ? [...l].sort((a,b)=>a.name.localeCompare(b.name,"ko")) : byCage ? cageSort(r, l) : l;
   const A = srt((r.newAdmissions||[]).filter(pass)), E = srt((r.events||[]).filter(pass)), Q = srt((r.quiet||[]).filter(pass));
   const dk = x => x.doctor || "";
   const gkeys = [...docs]; if (all.some(x=>!x.doctor)) gkeys.push("");
@@ -537,7 +537,7 @@ function renderNight(r){
     <section class="panel"><h2>${L.key}</h2>${heads.length?`<ul class="alerts">${heads.map(h=>`<li style="color:var(--orange)"><span class="dot"></span><span style="color:var(--ink)">${esc(h)}</span></li>`).join("")}</ul>`:'<p class="empty">위 응급 사건 외 핵심 사항 없음</p>'}</section>
     <section class="panel"><h2>${L.todo}</h2>${lines((r.morning||r.tonight||[]).join("\n"),"todo")}</section>
   </div>
-  <div class="tools"><div class="seg" role="group" aria-label="보기 방식"><button type="button" data-view="prio" aria-pressed="${!byDoc&&!byName}">기본</button><button type="button" data-view="doc" aria-pressed="${byDoc}">주치의별</button><button type="button" data-view="name" aria-pressed="${byName}">가나다순</button></div>
+  <div class="tools"><div class="seg" role="group" aria-label="보기 방식"><button type="button" data-view="prio" aria-pressed="${!byDoc&&!byName&&!byCage}">기본</button><button type="button" data-view="doc" aria-pressed="${byDoc}">주치의별</button><button type="button" data-view="name" aria-pressed="${byName}">가나다순</button><button type="button" data-view="cage" aria-pressed="${byCage}">입원장순</button></div>
     <select id="doc" aria-label="주치의 필터"><option value="">주치의 전체</option>${docs.map(d=>`<option value="${esc(d)}" ${state.doc===d?"selected":""}>${esc(d)} (${all.filter(x=>x.doctor===d).length})</option>`).join("")}</select></div>
   ${jump}
   ${body}
@@ -558,6 +558,18 @@ function criticalOf(r){
     kind: /사망|폐사|안락사|DOA/.test(h) ? "사망" : /CPR|소생술|심정지|호흡\s*정지/.test(h) ? "CPR" : "응급"}))};
 }
 
+// 입원장순 (2026-12-07): 보고서 cageOrder[{name,ward}](VetSync 대시보드 '입원장순' 정렬을 그대로 읽은 순서)가 있으면 그 순서,
+// 목록에 없는 환자는 meta의 입원장(고양이→대형견→A→B→C→D→2층→격리장, 번호순)으로 근사해 뒤에 붙인다.
+const WARD_RE = /(2층\s*[A-Z]구역-\d+|[A-Z]구역-\d+|고양이-\d+|대형견-\d+|격리장\S*)/;
+const WARD_G = ["고양이","대형견","A구역","B구역","C구역","D구역","2층 A구역","2층 B구역","격리장"];
+const wardKey = w => { const m = String(w||"").match(/^(.*?)-(\d+)$/); const g = (m?m[1]:String(w||"")).replace(/\s+/g," "); const gi = WARD_G.indexOf(g); return [gi<0?(w?WARD_G.length:WARD_G.length+1):gi, m?+m[2]:999]; };
+function cageSort(r, list){
+  const ord = (r.cageOrder||[]).map(x=>typeof x==="string"?x:x.name);
+  const wOf = x => (String(x.meta||"")+" "+String((x.card||{}).facts||"")).match(WARD_RE)?.[0] || "";
+  return [...list].sort((a,b)=>{ const ia=ord.indexOf(a.name), ib=ord.indexOf(b.name);
+    if (ia>=0 && ib>=0) return ia-ib; if (ia>=0) return -1; if (ib>=0) return 1;
+    const ka=wardKey(wOf(a)), kb=wardKey(wOf(b)); return ka[0]-kb[0] || ka[1]-kb[1] || a.name.localeCompare(b.name,"ko"); });
+}
 function renderDay(r){
   $("#t-date").innerHTML = `${kdate(r.reportDate)} <small class="slot-tag">12시 정오</small>`;
   $("#asof").innerHTML = `차트·검사 확인 시각 <span class="num">${fmtTime(r.dataAsOf)}</span>`;
@@ -585,9 +597,9 @@ function renderDay(r){
   const cnt = l => ["red","orange","green"].map(k=>{const n=l.filter(p=>p.priority===k).length; return n?`<span class="chip ${k}"><span class="dot"></span>${PR[k]} <b>${n}</b></span>`:""}).join("");
   const roundsOf = l => (r.rounds||[]).filter(x=>l.some(p=>String(x).startsWith(p.name)));
   // 가나다순 (2026-12-06): VetSync 명단과 순서를 맞추려고 "(양)" 같은 접두어까지 포함한 이름 그대로 정렬
-  const byName = state.view === "name";
+  const byName = state.view === "name", byCage = state.view === "cage";
   const nkey = p => p.name;
-  const ordered = byName ? [...r.patients].sort((a,b)=>nkey(a).localeCompare(nkey(b),"ko")) : r.patients;
+  const ordered = byName ? [...r.patients].sort((a,b)=>nkey(a).localeCompare(nkey(b),"ko")) : byCage ? cageSort(r, r.patients) : r.patients;
   const board = byDoc
     ? groups.filter(g=>g.list.some(p=>filtered.includes(p))).map(g=>`<tr class="dg-row"><th colspan="3"><a href="#${gid(g.d)}">주치의 ${esc(g.d||"미지정")}</a> <span class="dg-n">${g.list.length}명</span> ${cnt(g.list)}</th></tr>${g.list.map(p=>row(p,false)).join("")}`).join("")
     : ordered.map(p=>row(p,true)).join("");
@@ -606,7 +618,7 @@ function renderDay(r){
     <section class="panel"><h2>이번에 놓치면 안 되는 것</h2><ul class="alerts">${alerts}</ul></section>
   </div>
   <section class="panel"><h2>한눈 보드 <small>행을 누르면 상세로 이동</small></h2>
-    <div class="tools"><div class="seg" role="group" aria-label="보기 방식"><button type="button" data-view="prio" aria-pressed="${!byDoc&&!byName}">우선도순</button><button type="button" data-view="doc" aria-pressed="${byDoc}">주치의별</button><button type="button" data-view="name" aria-pressed="${byName}">가나다순</button></div>
+    <div class="tools"><div class="seg" role="group" aria-label="보기 방식"><button type="button" data-view="prio" aria-pressed="${!byDoc&&!byName&&!byCage}">우선도순</button><button type="button" data-view="doc" aria-pressed="${byDoc}">주치의별</button><button type="button" data-view="name" aria-pressed="${byName}">가나다순</button><button type="button" data-view="cage" aria-pressed="${byCage}">입원장순</button></div>
       <div class="seg" role="group" aria-label="우선도 필터">${["all","red","orange","green"].map(k=>`<button type="button" data-f="${k}" aria-pressed="${state.filter===k}">${k==="all"?"전체":PR[k]}</button>`).join("")}</div>
       <select id="doc" aria-label="주치의 필터"><option value="">주치의 전체</option>${docs.map(d=>`<option value="${esc(d)}" ${state.doc===d?"selected":""}>${esc(d)} (${r.patients.filter(p=>doctorOf(p)===d).length})</option>`).join("")}</select>
       <input id="q" type="search" placeholder="환자 이름·구역 검색" value="${esc(state.q)}" aria-label="환자 검색">
