@@ -4,7 +4,7 @@ document.querySelector("button").onclick=async()=>{
  const status=el("[role=status]"),out=el("pre");out.textContent="";
  try{
  const a=JSON.parse(el("#input").value);
- if(!/^\d{4}-\d\d-\d\d$/.test(a.date)||!["09","14","22"].includes(a.slot)||!Array.isArray(a.rows)||!a.rows.length||!a.rows.every(x=>typeof x.name==="string"&&x.name.trim()&&typeof x.newCase==="boolean"&&Array.isArray(x.lines)&&x.lines.length&&x.lines.every(l=>typeof l==="string"&&l.trim())))throw Error();
+ if(!/^\d{4}-\d\d-\d\d$/.test(a.date)||!["09","13","14","22"].includes(a.slot)||!Array.isArray(a.rows)||!a.rows.length||!a.rows.every(x=>typeof x.name==="string"&&x.name.trim()&&typeof x.newCase==="boolean"&&Array.isArray(x.lines)&&x.lines.length&&x.lines.every(l=>typeof l==="string"&&l.trim())))throw Error();
  const key=await crypto.subtle.importKey("spki",Uint8Array.from(atob(el("#pub").value.trim()),c=>c.charCodeAt(0)),{name:"RSA-OAEP",hash:"SHA-256"},false,["wrapKey"]);
  const aes=await crypto.subtle.generateKey({name:"AES-GCM",length:256},true,["encrypt","decrypt"]);
  const iv=crypto.getRandomValues(new Uint8Array(12)),id=a.date+"-"+a.slot;
