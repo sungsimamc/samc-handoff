@@ -337,21 +337,27 @@ thead th:first-child{border-top-left-radius:var(--r-md)} thead th:last-child{bor
 .rxopen b{font-size:18px;font-weight:750}.rxopen span{display:flex;align-items:center;gap:10px;font-size:14px;color:#fff}
 .rxopen i{font-style:normal;font-size:23px;line-height:1}.rxbuttons button{min-height:42px;flex:1}.rxbuttons button[aria-pressed=true]{background:var(--accent-soft);color:var(--accent);border-color:var(--accent);font-weight:650}
 
-.seg.slot #roundTab{font-weight:750;min-height:38px;background:#09645e;color:white;padding:7px 16px}
-.seg.slot #roundTab[aria-pressed=true]{background:#054842;box-shadow:inset 0 0 0 2px #60bcb0}
-.seg.slot #roundTab:hover{background:#07554e}
+.report-switch{display:flex;align-items:center;gap:18px}
+#roundTab{display:inline-flex;gap:6px;align-items:center;justify-content:center;box-sizing:border-box;cursor:pointer;padding:8px 14px;min-height:40px;font:inherit;font-weight:750;font-size:14px;white-space:nowrap;color:#085952;border:1px solid #78bcb0;background:#e0f5ee;border-radius:11px}
+#roundTab:hover:not(:disabled){border-color:#09645e}
+#roundTab:focus-visible{outline:3px solid #db9b26;outline-offset:3px}
+#roundTab:disabled{cursor:not-allowed}
+#roundTab[aria-pressed=true]{background:#09645e;border-color:#09645e;color:white}
+#roundTab span,#roundTab[aria-pressed=true] svg{display:none}
+#roundTab[aria-pressed=true] span{display:inline-block;width:17px;font-size:16px}
 .hub{width:100%;max-width:760px;box-sizing:border-box;margin:16px auto}
 .hub header b{font-size:21px}.hub .shifts button{display:grid;gap:4px;justify-items:center;font-size:14px;padding:12px 1px;white-space:nowrap}.shifts button b{font-size:18px}.hub .shifts button[aria-pressed=true]{background:#09645e;color:white}.shifts button[aria-pressed=true] small{color:#dbfffb}
 .hsub{margin-top:20px;display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}
 .hsub button,.hempty button{background:var(--accent-soft);border:none;color:var(--accent);font:inherit;font-size:14px;cursor:pointer;border-radius:9px;padding:10px}
 .hub .filters{margin:10px 0 16px}.hub input#roundSearch{font-size:16px}.hub .rxname{font-size:19px}.hub .rxnote{font-size:16px;line-height:1.65;overflow-wrap:anywhere;background:transparent;border:none;padding:0}.hub .rxnote p{margin:6px 0}.hub .rxnote b{color:var(--accent);font-size:14px;margin-right:6px}.hub .rxwarn b{color:inherit}.hub .rxwarn{display:block}.hub .quietRound small:last-child{margin-left:auto;font-size:15px}.hempty{padding:24px 0;text-align:center;color:var(--muted)}
-@media(max-width:660px){.top-in .date-pick{width:100%;min-width:0}.date-pick .seg.slot{display:grid;grid-template-columns:repeat(3,1fr) 1.65fr;width:100%;box-sizing:border-box;margin:0;gap:2px}.date-pick .seg.slot button,.date-pick .seg.slot #roundTab{padding:7px 1px;font-size:clamp(11px,3.6vw,14px);min-height:41px}.slot .period-word{display:none}.hubrow h3{font-size:16px}.hubrow a{padding:12px 9px}}
+@media(max-width:660px){.top-in .date-pick{width:100%;min-width:0}.report-switch{display:grid;width:100%;grid-template-columns:minmax(0,1.6fr) minmax(110px,1fr);gap:clamp(10px,4vw,20px)}.date-pick .seg.slot{display:grid;grid-template-columns:repeat(3,1fr);box-sizing:border-box;margin:0;gap:2px}.date-pick .seg.slot button,#roundTab{padding:7px 1px;font-size:clamp(12px,3.6vw,14px);min-height:41px}#roundTab{min-height:46px;gap:4px}.slot .period-word{display:none}}
+@media(max-width:310px){.report-switch{grid-template-columns:1fr}}
 </style>
 
 <div class="top"><div class="top-in">
   <h1 class="brand"><img src="logo-mark.png" width="30" height="30" alt="성심동물메디컬센터">입원환자 인계 <span id="t-date">—</span></h1>
   <div class="date-pick"><label for="datesel">날짜</label><select id="datesel"></select>
-    <div class="seg slot" role="group" aria-label="보고서 종류"><button type="button" data-slot="07" aria-label="07시 야간">07시<span class="period-word"> 야간</span></button><button type="button" data-slot="12" aria-label="12시 정오">12시<span class="period-word"> 정오</span></button><button type="button" data-slot="21" aria-label="21시 저녁">21시<span class="period-word"> 저녁</span></button><button id="roundTab" type="button" aria-pressed="false" disabled>인계/라운딩</button></div></div>
+    <div class="report-switch"><div class="seg slot" role="group" aria-label="보고서 종류"><button type="button" data-slot="07" aria-label="07시 야간">07시<span class="period-word"> 야간</span></button><button type="button" data-slot="12" aria-label="12시 정오">12시<span class="period-word"> 정오</span></button><button type="button" data-slot="21" aria-label="21시 저녁">21시<span class="period-word"> 저녁</span></button></div><button id="roundTab" type="button" aria-pressed="false" disabled><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="5" width="14" height="16" rx="2"/><rect x="9" y="3" width="6" height="4" rx="1" fill="currentColor"/><path d="M9 12h6M9 16h4"/></svg><span aria-hidden="true">✓</span>인계/라운딩</button></div></div>
   <div class="asof" id="asof"></div>
   <div class="tally" id="tally"></div>
 </div></div>
@@ -502,23 +508,6 @@ function hubNav(on){
 }
 const bytes=s=>new TextEncoder().encode(s);
 const rsa={name:"RSA-OAEP",hash:"SHA-256"};
-async function setupRounds(){
- const root=$("#rx");
- root.hidden=false;$("#app").hidden=$("#pnav").hidden=true;
- root.innerHTML='<section class="rxbar hub"><b>라운딩 게시 설정</b><p>기존 보고서 열람 권한을 확인합니다.</p></section>';
- try{
- await decryptFile(meta.reports[0]);
- const res=await fetch("reports/rounds/key.json",{cache:"no-store"});
- if(res.status!==404){root.querySelector("p").textContent=res.ok?"설정 완료":"설정 확인 실패";return}
- const pair=await crypto.subtle.generateKey({...rsa,modulusLength:3072,publicExponent:new Uint8Array([1,0,1])},true,["encrypt","decrypt"]);
- const pub=tob64(await crypto.subtle.exportKey("spki",pair.publicKey)),iv=crypto.getRandomValues(new Uint8Array(12));
- const wrapped=await crypto.subtle.encrypt({name:"AES-GCM",iv,additionalData:bytes(pub)},keys.wrap,await crypto.subtle.exportKey("pkcs8",pair.privateKey));
- const bundle={pub,iv:tob64(iv),wrapped:tob64(wrapped)};
- await unlockRounds(bundle);
- root.querySelector("p").textContent="게시용 공개키 및 암호화된 설정";
- const out=document.createElement("pre");out.style.whiteSpace="pre-wrap";out.style.overflowWrap="anywhere";out.textContent=JSON.stringify(bundle);root.firstElementChild.append(out);
- }catch{root.querySelector("p").textContent="설정 실패 · 기존 보고서 접속 상태를 확인하세요."}
-}
 async function unlockRounds(k){
  const raw=await crypto.subtle.decrypt({name:"AES-GCM",iv:b64(k.iv),additionalData:bytes(k.pub)},keys.wrap,b64(k.wrapped));
  return crypto.subtle.importKey("pkcs8",raw,rsa,false,["unwrapKey"]);
@@ -776,7 +765,7 @@ async function setKeys(bits){
   const b = new Uint8Array(bits);
   privatePromise=null;
   const master=await crypto.subtle.importKey("raw",b,"HKDF",false,["deriveKey"]);
-  const wrap=await crypto.subtle.deriveKey({name:"HKDF",hash:"SHA-256",salt:b64(meta.salt),info:bytes("samc-rounds-v1")},master,{name:"AES-GCM",length:256},false,["encrypt","decrypt"]);
+  const wrap=await crypto.subtle.deriveKey({name:"HKDF",hash:"SHA-256",salt:b64(meta.salt),info:bytes("samc-rounds-v1")},master,{name:"AES-GCM",length:256},false,["decrypt"]);
   keys = { wrap, enc: await crypto.subtle.importKey("raw", b.slice(0,32), {name:"AES-CBC"}, false, ["decrypt"]),
            mac: await crypto.subtle.importKey("raw", b.slice(32,64), {name:"HMAC", hash:"SHA-256"}, false, ["verify"]) };
 }
@@ -938,7 +927,7 @@ function gate(msg){
     catch(e){ keys=null; btn.disabled=false; $("#gmsg").textContent = e.message==="badpw" ? "비밀번호가 맞지 않습니다." : "불러오기에 실패했습니다. 네트워크를 확인해 주세요."; } };
 }
 function start(){
-  if(location.hash==="#round-setup"){setupRounds();return;}
+  
   $("#roundTab").disabled=false; $("#roundTab").onclick=()=>openRoundHub(hubOpen?selectedHour:undefined);
   const dates = [...new Set(meta.reports.map(e=>e.date))];
   const sel=$("#datesel"); sel.innerHTML = dates.map(d=>`<option value="${esc(d)}">${kdate(d)}</option>`).join("");
