@@ -319,17 +319,45 @@ thead th:first-child{border-top-left-radius:var(--r-md)} thead th:last-child{bor
 .tdl .bx{display:flex;gap:8px;align-items:baseline}
 .tdl .bx::before{content:"";flex:none;width:9px;height:9px;border:1.5px solid var(--accent);border-radius:2px;transform:translateY(1px)}
 @media (max-width:420px){.mt th,.mt td{padding:5px 4px;font-size:13px} .mv{min-width:0;flex:1 1 40%} .card>summary,.v2 .c-body{padding-left:14px;padding-right:14px}}
+#rx[hidden]{display:none!important}.rxbar{padding:16px;margin-top:15px;background:var(--surface);border:1px solid var(--line);border-radius:15px}
+.rxbar header,.rxbuttons,.rxname{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.rxbar header{justify-content:space-between;margin-bottom:12px}.rxbar small,.rxdesc{color:var(--muted);font-size:13px}
+.rxbuttons button,.rxrow button{font:inherit;font-size:14px;cursor:pointer;border:1px solid var(--line);padding:9px 12px;background:var(--surface);border-radius:11px;color:var(--ink)}
+.rxbuttons button[aria-pressed=true]{background:#126460;color:white;border-color:#126460}
+.rxdesc{line-height:1.65;margin:10px 0 0}.rxrow{padding:15px 0;border-top:1px solid var(--line);margin-top:10px;scroll-margin-top:150px}
+.rxname{font-weight:750;font-size:18px}.rxrow button{margin-left:auto;font-size:13px}
+.rxnote{grid-column:1/-1;margin:12px 0 0;border-left:3px solid #26867d;background:var(--accent-soft);border-radius:6px;padding:12px 14px;font-size:15px;line-height:1.65;word-break:keep-all;overflow-wrap:anywhere}
+.rxnote strong,.rxname small{color:var(--accent)}.rxnote p{margin:3px 0}.rxwarn{color:#a64008;background:#fff1db;border-radius:6px;padding:4px 7px;font-weight:650}
+.rxrow .rxnote{margin-top:7px}.rxbar input{padding:11px;font:inherit;color:inherit;background:var(--surface);border:1px solid var(--line);margin-top:12px;width:100%;box-sizing:border-box;border-radius:10px}
+.rxbar [hidden],#app[hidden],#pnav[hidden]{display:none!important}
+@media(max-width:520px){.rxbar{padding:12px}.rxbuttons{gap:5px}.rxbuttons button{flex:1;padding:10px 3px;font-size:13px}.rxnote{padding:10px;font-size:15px}}
+
+.rxopen{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:60px;padding:12px 18px;margin:0 0 12px;border:0;border-radius:14px;background:#09645e;color:white;cursor:pointer;font:inherit;text-align:left;letter-spacing:-.025em}
+.rxopen:hover{background:#074c48}.rxopen:focus-visible{outline:3px solid #dc993c;outline-offset:3px}
+.rxopen b{font-size:18px;font-weight:750}.rxopen span{display:flex;align-items:center;gap:10px;font-size:14px;color:#fff}
+.rxopen i{font-style:normal;font-size:23px;line-height:1}.rxbuttons button{min-height:42px;flex:1}.rxbuttons button[aria-pressed=true]{background:var(--accent-soft);color:var(--accent);border-color:var(--accent);font-weight:650}
+
+.seg.slot #roundTab{font-weight:750;min-height:38px;background:#09645e;color:white;padding:7px 16px}
+.seg.slot #roundTab[aria-pressed=true]{background:#054842;box-shadow:inset 0 0 0 2px #60bcb0}
+.seg.slot #roundTab:hover{background:#07554e}
+.hub{width:100%;max-width:760px;box-sizing:border-box;margin:16px auto}
+.hub header b{font-size:20px}.hubrow{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;padding:19px 0;border-top:1px solid var(--line)}
+.hubrow h3{margin:3px 0 0;font-size:17px}.hubrow span{font-size:13px;color:var(--muted)}
+.hubrow a,.hubrow button,.hubfolder,#rxSample{display:block;border:0;cursor:pointer;text-align:center;padding:12px 14px;font:inherit;font-size:14px;font-weight:700;text-decoration:none;border-radius:12px;background:#09645e;color:#fff}
+.hubfolder,#rxSample{box-sizing:border-box;width:100%;margin-top:12px;background:var(--accent-soft);color:var(--accent)}
+@media(max-width:660px){.top-in .date-pick{width:100%;min-width:0}.date-pick .seg.slot{display:grid;grid-template-columns:repeat(3,1fr) 1.65fr;width:100%;box-sizing:border-box;margin:0;gap:2px}.date-pick .seg.slot button,.date-pick .seg.slot #roundTab{padding:7px 1px;font-size:clamp(11px,3.6vw,14px);min-height:41px}.slot .period-word{display:none}.hubrow h3{font-size:16px}.hubrow a{padding:12px 9px}}
 </style>
 
 <div class="top"><div class="top-in">
   <h1 class="brand"><img src="logo-mark.png" width="30" height="30" alt="성심동물메디컬센터">입원환자 인계 <span id="t-date">—</span></h1>
   <div class="date-pick"><label for="datesel">날짜</label><select id="datesel"></select>
-    <div class="seg slot" role="group" aria-label="보고서 종류"><button type="button" data-slot="07">07시 야간</button><button type="button" data-slot="12">12시 정오</button><button type="button" data-slot="21">21시 저녁</button></div></div>
+    <div class="seg slot" role="group" aria-label="보고서 종류"><button type="button" data-slot="07" aria-label="07시 야간">07시<span class="period-word"> 야간</span></button><button type="button" data-slot="12" aria-label="12시 정오">12시<span class="period-word"> 정오</span></button><button type="button" data-slot="21" aria-label="21시 저녁">21시<span class="period-word"> 저녁</span></button><button id="roundTab" type="button" aria-pressed="false" disabled>인계/라운딩</button></div></div>
   <div class="asof" id="asof"></div>
   <div class="tally" id="tally"></div>
 </div></div>
 
 <nav class="pnav" id="pnav" aria-label="환자 바로가기"></nav>
+<div id="rx" class="wrap" hidden></div>
 <main class="wrap" id="app" style="padding-top:18px">
   <div class="panel"><p class="empty">보고서를 불러오는 중입니다…</p></div>
 </main>
@@ -466,6 +494,132 @@ function timeline(r){
 }
 
 const slotOf = r => r.reportSlot || (r.reportType==="night" ? "07" : r.reportType==="evening" ? "21" : "12");
+// Private rehearsal files stay in memory. Never include clinical data in this repository.
+function previewPicker(r) {
+ const host = $('#rx');
+ if (slotOf(r)!=='12'||!location.search.split(/[?&]/).some(k=>k==='previewRounds'||k==='previewRounds=1')) return;
+ host.hidden=false;
+ const box=document.createElement('div');
+ box.className='rxbar';
+ box.innerHTML='<label>14시 라운딩 검토용 파일 열기<input type="file" accept=".json,application/json"></label><p class="rxdesc" role="status">이 기기에서만 불러옵니다. 새로고침하면 사라집니다.</p>';
+ host.append(box);
+ const input=box.querySelector('input');
+ input.onchange=async()=>{
+   const file=input.files[0];
+   if(!file)return;
+   try{
+     if(file.size>512000)throw Error();
+     const data=JSON.parse(await file.text());
+     if(state.report!==r||!keys||!box.isConnected)return;
+     if(!roundsFor({...r,rounding:data}).length)throw Error();
+     r.rounding=data;
+     rxMode='all';render();
+   }catch(_){box.querySelector('p').textContent='파일 내용, 정오 보고서 날짜와 14시 회차를 확인하세요.'}
+ };
+}
+// Independent of report availability. Only show private document links after sign-in.
+let hubOpen=false;
+const roundFolder="https://drive.google.com/drive/folders/1b3BstO33xliImncn4no5vSAWwmlut2U2";
+const roundLinks={
+  "2026-12-29":{"14":"1FNbO1gzHyVXO4bVbvNHiPuEZOUA9tqKSYlmPM1LjvV0"}
+};
+function hubNav(on){
+  hubOpen=on;
+  $("#roundTab").setAttribute("aria-pressed",String(on));
+  if(on)document.querySelectorAll("[data-slot]").forEach(b=>b.setAttribute("aria-pressed","false"));
+}
+function openRoundHub(){
+  if(!keys||!state.report)return;
+  const date=$("#datesel").value||state.report.reportDate;
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(date))return;
+  ++requestSeq;
+  hubNav(true);
+  const entries=meta.reports.filter(e=>e.date===date);
+  document.querySelectorAll("[data-slot]").forEach(b=>{
+    b.disabled=!entries.some(e=>e.slot===b.dataset.slot);
+    b.title=b.disabled?"해당 시간 보고서 없음":"";
+  });
+  $("#t-date").textContent=kdate(date);
+  $("#asof").textContent="인계/라운딩";
+  $("#tally").textContent="";
+  $("#app").hidden=$("#pnav").hidden=true;
+  const root=$("#rx");root.hidden=false;
+
+  const report=state.report;
+  const inline=report.reportDate===date&&roundsFor(report).length;
+  const links=roundLinks[date]||{};
+  const cards=[["09","오전 간호 인계","07"],["14","주간 라운딩","12"],["22","야간 간호 인계","21"]].map(([hour,label,base])=>{
+    const doc=links[hour];
+    const action=hour==="14"&&inline?'<button type="button" id="showRoundList">라운딩만 보기 ›</button>':doc?'<a target="_blank" rel="noopener noreferrer" href="https://docs.google.com/document/d/'+encodeURIComponent(doc)+'/edit">인계 문서 열기 ↗</a>':'<span>연결된 문서 없음</span>';
+    return '<div class="hubrow"><div><small>'+base+'시 보고서 연계</small><h3>'+hour+'시 '+label+'</h3></div>'+action+'</div>';
+  }).join("");
+  root.innerHTML='<section class="rxbar hub"><header><b>인계/라운딩</b><small>'+esc(date)+'</small></header>'+cards+
+    '<p class="rxdesc">연결 전인 가안은 인계 폴더에서 날짜와 시간을 확인하세요. 문서 열람에는 권한이 있는 Google 계정이 필요합니다.</p>'+
+    '<a class="hubfolder" target="_blank" rel="noopener noreferrer" href="'+roundFolder+'">인계 폴더 열기 ↗</a>'+
+    (date!=="2026-12-29"&&meta.reports.some(e=>e.date==="2026-12-29")?'<button type="button" id="rxSample">12월 29일 주간 라운딩 보기 ›</button>':'')+'</section>';
+  const sample=$("#rxSample");
+  if(sample)sample.onclick=()=>{$("#datesel").value="2026-12-29";openRoundHub()};
+  const open=$("#showRoundList");
+  if(open)open.onclick=()=>{rxMode="list";render();window.scrollTo(0,0)};
+  window.scrollTo(0,0);
+}
+
+let rxMode='all';
+function roundsFor(r){
+ const a=r?.rounding;
+ if(!a||slotOf(r)!=='12'||a.date!==r.reportDate||a.slot!=='14'||!Array.isArray(a.rows)||!a.rows.length||!a.rows.every(x=>x&&typeof x.name==='string'&&x.name.trim()&&typeof x.newCase==='boolean'&&Array.isArray(x.lines)&&x.lines.length&&x.lines.every(l=>typeof l==='string')))return [];
+ if(new Set(a.rows.map(x=>x.name)).size!==a.rows.length)return [];
+ return a.rows;
+}
+function roundOf(r,p){
+ const id=x=>String(x.animalId||String(x.meta||'').match(/동물번호\s*(\d+)/)?.[1]||'');
+ const pool=roundsFor(r).filter(x=>!x.newCase&&x.name===p.name);
+ if(pool.length!==1||r.patients.filter(x=>x.name===p.name).length!==1)return;
+ const a=pool[0]; if(a.id&&id(p)&&String(a.id)!==id(p))return;
+ return a;
+}
+function rxNote(a,title=true){
+ if(!a)return '';
+ const body=a.lines.map(l=>/^확인|^주의/.test(l)?'<p class="rxwarn">'+esc(l)+'</p>':'<p>'+esc(l).replace(/^(계획|보호자)\s+/,'<strong>$1</strong>  ')+'</p>').join('');
+ return '<div class="rxnote">'+(title?'<strong>14시 라운딩 · 가안</strong>':'')+body+'</div>';
+}
+function paintRounds(r){
+ hubNav(rxMode==="list"&&!!roundsFor(r).length);
+ const root=$('#rx'), app=$('#app'), nav=$('#pnav'), rows=roundsFor(r);
+ root.innerHTML='';root.hidden=!rows.length;app.hidden=nav.hidden=false;
+ if(!rows.length){previewPicker(r);return;}
+ const news=rows.filter(x=>x.newCase), verify=rows.filter(x=>x.lines.some(l=>/^확인/.test(l)));
+ const only=rxMode==='list', combined=rxMode==='all';
+ const unmatched=rows.filter(a=>!a.newCase&&!r.patients.some(p=>roundOf(r,p)===a));
+ app.hidden=nav.hidden=only;
+ if(combined)for(const p of r.patients){
+   const el=document.getElementById(slug(p.name))?.querySelector('.c-body');
+   if(el)el.insertAdjacentHTML('afterbegin',rxNote(roundOf(r,p)));
+ }
+ const row=(a,i)=>{
+   const p=r.patients.find(p=>roundOf(r,p)===a);
+   return '<article class="rxrow"><div class="rxname"><small>'+String(i+1).padStart(2,'0')+'</small>'+esc(a.name)+(a.newCase?'<span class="chip">신규 입원</span>':p?'<button data-rxgo="'+i+'">정오 기록 보기 ›</button>':'<span class="chip">매칭 확인</span>')+'</div>'+rxNote(a,false)+'</article>';
+ };
+ root.innerHTML='<section class="rxbar"><header><b>14시 라운딩 · '+(only?'전체 인계':'가안')+'</b><small>'+rows.length+'마리　신규 '+news.length+'　확인 '+verify.length+'</small></header>'+
+ (only?'':'<button type="button" class="rxopen" data-mode="list"><b>라운딩만 보기</b><span>'+rows.length+'마리 <i aria-hidden="true">→</i></span></button>')+
+ '<div class="rxbuttons">'+[['all',only?'← 통합 보기':'통합 보기'],['base','정오 보고서']].map(([k,l])=>'<button data-mode="'+k+'" aria-pressed="'+(rxMode===k)+'">'+l+'</button>').join('')+'</div>'+
+ (only?'<input type="search" aria-label="라운딩 검색" placeholder="환자명 또는 인계 내용 검색"><div id="rxlist">'+rows.map(row).join('')+'</div><p hidden id="rxnone">검색 결과가 없습니다.</p>':combined?'<p class="rxdesc">환자별 상세 카드에서 정오 기록과 함께 확인할 수 있습니다.</p>'+(unmatched.length?'<p class="rxwarn">연결 보류 · '+unmatched.map(a=>esc(a.name)).join(', ')+' (라운딩만 보기에서 확인)</p>':'')+(news.length?'<details open><summary>정오 이후 신규 입원 '+news.length+'마리</summary>'+news.map(x=>row(x,rows.indexOf(x))).join('')+'</details>':''):'')+
+ (rxMode!=='base'?'<p class="rxdesc">‘처치 유지’는 별도 언급이 없다는 약식 표기입니다. 새 처치 지시가 아닙니다.</p>':'')+'</section>';
+ root.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{rxMode=b.dataset.mode;render();window.scrollTo(0,0)});
+ root.querySelectorAll('[data-rxgo]').forEach(b=>b.onclick=()=>{const a=rows[+b.dataset.rxgo];rxMode='all';state.q='';state.doc='';state.filter='all';render();const el=document.getElementById(slug(a.name));if(el)goEl(el)});
+ const q=root.querySelector('input');if(q)q.oninput=()=>{let count=0;root.querySelectorAll('.rxrow').forEach((el,i)=>{el.hidden=![rows[i].name,...rows[i].lines].join(' ').toLowerCase().includes(q.value.trim().toLowerCase());if(!el.hidden)count++});root.querySelector('#rxnone').hidden=!!count};
+}
+async function attachRounds(report,entry){
+ if(entry.slot!=='12'||!/^\d{4}-\d{2}-\d{2}$/.test(entry.date))return;
+ try{
+   const payload=await decryptFile({file:'rounds/'+entry.date+'-14.enc.json'});
+   if(payload.date!==entry.date||!roundsFor({...report,rounding:payload}).length)return;
+   if(report.rounding)return;
+   report.rounding=payload;
+   if(state.report===report && keys && !hubOpen && !$("#app").hidden){paintRounds(report);buildNav()}
+ }catch(_){/* Optional round files must never block the primary report. */}
+}
+
 function render(){
   const r = state.report; if(!r) return;
   const slot = slotOf(r);
@@ -473,6 +627,7 @@ function render(){
     b.disabled = !has; b.setAttribute("aria-pressed", String(b.dataset.slot===slot)); b.title = has ? "" : "이 날짜의 보고서가 아직 없습니다"; });
   const sel=$("#datesel"); if(sel.value!==r.reportDate) sel.value=r.reportDate;
   if (r.reportType === "night" || r.reportType === "evening") renderNight(r); else renderDay(r);
+  paintRounds(r);
   buildNav();
 }
 
@@ -663,9 +818,14 @@ function getReport(entry){
   if (!cache.has(entry.file)) { const p = decryptFile(entry); cache.set(entry.file, p); p.catch(()=>cache.delete(entry.file)); }
   return cache.get(entry.file);
 }
+let requestSeq=0;
 async function load(entry){
-  try{ state.report = await decryptFile(entry); cache.set(entry.file, Promise.resolve(state.report)); state.doc=""; render(); window.scrollTo(0,0); }
+  hubNav(false);
+  const ticket=++requestSeq;
+  rxMode="all"; $("#rx").hidden=true; $("#app").hidden=false;
+  try{ const next=await decryptFile(entry); if(ticket!==requestSeq)return; state.report=next; cache.set(entry.file, Promise.resolve(state.report)); state.doc=""; render(); attachRounds(state.report,entry); window.scrollTo(0,0); }
   catch(e){
+    if(ticket!==requestSeq)return;
     if(e.message==="badpw"){ try{localStorage.removeItem(KEY_STORE)}catch(_){} keys=null; gate("비밀번호가 바뀌었거나 맞지 않습니다. 다시 입력해 주세요."); return; }
     $("#app").innerHTML = `<div class="err">${esc(kdate(entry.date))} ${entry.slot}시 보고서를 불러오지 못했습니다. 잠시 후 새로고침해 주세요.</div>`;
   }
@@ -725,7 +885,7 @@ const flowSteps = D => [[shiftDate(D,-1),"21"], [D,"07"], [D,"12"], [D,"21"]];
 function pickPatient(r, name){
   const eq = x => x && x.name === name;
   const mv = c => (c && c.moves) || [];
-  if (r.patients){ const p = r.patients.find(eq); return p ? {tone:p.priority, tag:PR[p.priority]||"", line:p.snapshot, moves:mv(p.card), notes:[]} : null; }
+  if (r.patients){ const p = r.patients.find(eq); return p ? {tone:p.priority, tag:PR[p.priority]||"", line:p.snapshot, moves:mv(p.card), notes:(roundOf(r,p)?.lines||[]).map(l=>"14시 가안 · "+l)} : null; }
   const a = (r.newAdmissions||[]).find(eq); if (a) return {tone:"red", tag:`신규 입원${a.time?" "+a.time:""}`, line:a.reason, moves:mv(a.card), notes:a.notes||[]};
   const e = (r.events||[]).find(eq);        if (e) return {tone:e.priority==="watch"?"":e.priority, tag:SEV[e.priority]||"주의", line:e.summary, moves:mv(e.card), notes:e.notes||[]};
   const q = (r.quiet||[]).find(eq);         if (q) return {tone:"green", tag:"변화 없음", line:q.note||"특이사항 없음", moves:[], notes:q.notes||[]};
@@ -789,6 +949,8 @@ document.addEventListener("keydown", ev => { if (ev.key === "Escape" && flow) cl
 const normalize = list => list.map(e=>({date:e.date, slot:e.slot||"12", file:e.file||`${e.date}.enc.json`}))
   .sort((a,b)=> b.date.localeCompare(a.date) || b.slot.localeCompare(a.slot));
 function gate(msg){
+  hubNav(false);$("#roundTab").disabled=true;
+  $("#rx").innerHTML="";$("#rx").hidden=true;$("#app").hidden=false;
   $("#app").innerHTML = `<form class="panel gate" id="gate"><h2>입원환자 인계</h2><p>공유 비밀번호를 입력해 보고서를 확인하세요.</p>
     <label for="pw">비밀번호</label><input id="pw" type="password" autocomplete="current-password" required>
     <button type="submit">보고서 열기</button><p class="dev" id="gmsg">${esc(msg||"접속은 이 기기에서 12시간 동안 유지됩니다.")}</p></form>`;
@@ -801,13 +963,14 @@ function gate(msg){
     catch(e){ keys=null; btn.disabled=false; $("#gmsg").textContent = e.message==="badpw" ? "비밀번호가 맞지 않습니다." : "불러오기에 실패했습니다. 네트워크를 확인해 주세요."; } };
 }
 function start(){
+  $("#roundTab").disabled=false; $("#roundTab").onclick=openRoundHub;
   const dates = [...new Set(meta.reports.map(e=>e.date))];
   const sel=$("#datesel"); sel.innerHTML = dates.map(d=>`<option value="${esc(d)}">${kdate(d)}</option>`).join("");
-  sel.onchange=()=>{ const cur = state.report ? slotOf(state.report) : "12";
+  sel.onchange=()=>{ if(hubOpen){openRoundHub();return;} const cur = state.report ? slotOf(state.report) : "12";
     const e = meta.reports.find(x=>x.date===sel.value && x.slot===cur) || meta.reports.find(x=>x.date===sel.value); if(e) load(e); };
   document.querySelectorAll("[data-slot]").forEach(b=>b.onclick=()=>{ const e = meta.reports.find(x=>x.date===sel.value && x.slot===b.dataset.slot); if(e) load(e); });
   const first = meta.reports[0];
-  if(state.report && state.report.reportDate===first.date && slotOf(state.report)===first.slot) render(); else load(first);
+  if(state.report && state.report.reportDate===first.date && slotOf(state.report)===first.slot) {render();attachRounds(state.report,first)} else load(first);
 }
 (async function init(){
   if(!window.crypto || !crypto.subtle){ $("#app").innerHTML = `<div class="err">이 브라우저에서는 열 수 없습니다. Chrome·Safari 최신 버전으로 열어 주세요.</div>`; return; }
