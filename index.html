@@ -331,6 +331,11 @@ thead th:first-child{border-top-left-radius:var(--r-md)} thead th:last-child{bor
 .rxrow .rxnote{margin-top:7px}.rxbar input{padding:11px;font:inherit;color:inherit;background:var(--surface);border:1px solid var(--line);margin-top:12px;width:100%;box-sizing:border-box;border-radius:10px}
 .rxbar [hidden],#app[hidden],#pnav[hidden]{display:none!important}
 @media(max-width:520px){.rxbar{padding:12px}.rxbuttons{gap:5px}.rxbuttons button{flex:1;padding:10px 3px;font-size:13px}.rxnote{padding:10px;font-size:15px}}
+
+.rxopen{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:60px;padding:12px 18px;margin:0 0 12px;border:0;border-radius:14px;background:#09645e;color:white;cursor:pointer;font:inherit;text-align:left;letter-spacing:-.025em}
+.rxopen:hover{background:#074c48}.rxopen:focus-visible{outline:3px solid #dc993c;outline-offset:3px}
+.rxopen b{font-size:18px;font-weight:750}.rxopen span{display:flex;align-items:center;gap:10px;font-size:14px;color:#fff}
+.rxopen i{font-style:normal;font-size:23px;line-height:1}.rxbuttons button{min-height:42px;flex:1}.rxbuttons button[aria-pressed=true]{background:var(--accent-soft);color:var(--accent);border-color:var(--accent);font-weight:650}
 </style>
 
 <div class="top"><div class="top-in">
@@ -537,10 +542,12 @@ function paintRounds(r){
    const p=r.patients.find(p=>roundOf(r,p)===a);
    return '<article class="rxrow"><div class="rxname"><small>'+String(i+1).padStart(2,'0')+'</small>'+esc(a.name)+(a.newCase?'<span class="chip">신규 입원</span>':p?'<button data-rxgo="'+i+'">정오 기록 보기 ›</button>':'<span class="chip">매칭 확인</span>')+'</div>'+rxNote(a,false)+'</article>';
  };
- root.innerHTML='<section class="rxbar"><header><b>14시 라운딩 · 가안</b><small>'+rows.length+'마리　신규 '+news.length+'　확인 '+verify.length+'</small></header><div class="rxbuttons">'+[['all','통합 보기'],['list','라운딩만'],['base','정오 보고서']].map(([k,l])=>'<button data-mode="'+k+'" aria-pressed="'+(rxMode===k)+'">'+l+'</button>').join('')+'</div>'+
+ root.innerHTML='<section class="rxbar"><header><b>14시 라운딩 · '+(only?'전체 인계':'가안')+'</b><small>'+rows.length+'마리　신규 '+news.length+'　확인 '+verify.length+'</small></header>'+
+ (only?'':'<button type="button" class="rxopen" data-mode="list"><b>라운딩만 보기</b><span>'+rows.length+'마리 <i aria-hidden="true">→</i></span></button>')+
+ '<div class="rxbuttons">'+[['all',only?'← 통합 보기':'통합 보기'],['base','정오 보고서']].map(([k,l])=>'<button data-mode="'+k+'" aria-pressed="'+(rxMode===k)+'">'+l+'</button>').join('')+'</div>'+
  (only?'<input type="search" aria-label="라운딩 검색" placeholder="환자명 또는 인계 내용 검색"><div id="rxlist">'+rows.map(row).join('')+'</div><p hidden id="rxnone">검색 결과가 없습니다.</p>':combined?'<p class="rxdesc">환자별 상세 카드에서 정오 기록과 함께 확인할 수 있습니다.</p>'+(unmatched.length?'<p class="rxwarn">연결 보류 · '+unmatched.map(a=>esc(a.name)).join(', ')+' (라운딩만 보기에서 확인)</p>':'')+(news.length?'<details open><summary>정오 이후 신규 입원 '+news.length+'마리</summary>'+news.map(x=>row(x,rows.indexOf(x))).join('')+'</details>':''):'')+
  (rxMode!=='base'?'<p class="rxdesc">‘처치 유지’는 별도 언급이 없다는 약식 표기입니다. 새 처치 지시가 아닙니다.</p>':'')+'</section>';
- root.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{rxMode=b.dataset.mode;render()});
+ root.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{rxMode=b.dataset.mode;render();window.scrollTo(0,0)});
  root.querySelectorAll('[data-rxgo]').forEach(b=>b.onclick=()=>{const a=rows[+b.dataset.rxgo];rxMode='all';state.q='';state.doc='';state.filter='all';render();const el=document.getElementById(slug(a.name));if(el)goEl(el)});
  const q=root.querySelector('input');if(q)q.oninput=()=>{let count=0;root.querySelectorAll('.rxrow').forEach((el,i)=>{el.hidden=![rows[i].name,...rows[i].lines].join(' ').toLowerCase().includes(q.value.trim().toLowerCase());if(!el.hidden)count++});root.querySelector('#rxnone').hidden=!!count};
 }
