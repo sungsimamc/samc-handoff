@@ -346,7 +346,7 @@ thead th:first-child{border-top-left-radius:var(--r-md)} thead th:last-child{bor
 #roundTab span,#roundTab[aria-pressed=true] svg{display:none}
 #roundTab[aria-pressed=true] span{display:inline-block;width:17px;font-size:16px}
 .hub{width:100%;max-width:760px;box-sizing:border-box;margin:16px auto}
-.hub header b{font-size:21px}.hub .shifts button{display:grid;gap:4px;justify-items:center;font-size:14px;padding:12px 1px;white-space:nowrap}.shifts button b{font-size:18px}.hub .shifts button[aria-pressed=true]{background:#09645e;color:white}.shifts button[aria-pressed=true] small{color:#dbfffb}
+.hub header b{font-size:21px}.hub .shifts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}@media(max-width:410px){.hub .rxbuttons.shifts button{font-size:12px;letter-spacing:-.4px}.hub .shifts button b{font-size:16px}}@media(max-width:350px){.hub .shifts{grid-template-columns:repeat(2,minmax(0,1fr))}}.hub .shifts button{display:grid;gap:4px;justify-items:center;font-size:14px;padding:12px 1px;white-space:nowrap}.shifts button b{font-size:18px}.hub .shifts button[aria-pressed=true]{background:#09645e;color:white}.shifts button[aria-pressed=true] small{color:#dbfffb}
 .hsub{margin-top:20px;display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}
 .hsub button,.hempty button{background:var(--accent-soft);border:none;color:var(--accent);font:inherit;font-size:14px;cursor:pointer;border-radius:9px;padding:10px}
 .hub .filters{margin:10px 0 16px}.hub input#roundSearch{font-size:16px}.hub .rxname{font-size:19px}.hub .rxnote{font-size:16px;line-height:1.65;overflow-wrap:anywhere;background:transparent;border:none;padding:0}.hub .rxnote p{margin:6px 0}.hub .rxnote b{color:var(--accent);font-size:14px;margin-right:6px}.hub .rxwarn b{color:inherit}.hub .rxwarn{display:block}.hub .quietRound small:last-child{margin-left:auto;font-size:15px}.hempty{padding:24px 0;text-align:center;color:var(--muted)}
@@ -501,7 +501,7 @@ function timeline(r){
 
 const slotOf = r => r.reportSlot || (r.reportType==="night" ? "07" : r.reportType==="evening" ? "21" : "12");
 let hubOpen=false, selectedHour="";
-const sessions=[["09","오전 인계","07"],["14","주간 라운딩","12"],["22","야간 인계","21"]];
+const sessions=[["09","오전 인계","07"],["13","오후 인계","12"],["14","주간 라운딩","12"],["22","야간 인계","21"]];
 function hubNav(on){
  hubOpen=on;$("#roundTab").setAttribute("aria-pressed",String(on));
  if(on)document.querySelectorAll("[data-slot]").forEach(b=>b.setAttribute("aria-pressed","false"));
@@ -558,7 +558,7 @@ async function openRoundHub(preferred){
  const verify=rows.filter(needs).length, news=rows.filter(x=>x.newCase).length;
  const entry=meta.reports.find(e=>e.date===date&&e.slot===base);
  root.innerHTML='<section class="rxbar hub"><header><b>인계/라운딩</b><small>'+esc(date)+'</small></header><div class="rxbuttons shifts">'+sessions.map(([h,t],j)=>'<button aria-pressed="'+(n===j)+'"><b>'+h+'시</b>'+t+'<small>'+(data[j]?data[j].rows.length+'마리':data[j]===false?'오류':'미등록')+'</small></button>').join("")+'</div>'+
- '<div class="hsub"><b>'+hour+'시 '+label+(payload?' · 가안':'')+'</b>'+(entry?'<button id="baseReport">'+base+'시 보고서 ›</button>':'')+'</div>'+
+ '<div class="hsub"><b>'+hour+'시 '+(hour==="14"?"수의사 ":"간호사 ")+label+(payload?' · 가안':'')+'</b>'+(entry?'<button id="baseReport">'+base+'시 보고서 ›</button>':'')+'</div>'+
  (!payload?'<p class="hempty">'+(payload===false?'인계를 열지 못했습니다.':'아직 등록된 인계가 없습니다.')+' <button id="retryRound">다시 확인</button></p>':
  '<input type="search" id="roundSearch" aria-label="환자명 또는 인계 내용 검색" placeholder="환자명 또는 인계 내용 검색"><div class="rxbuttons filters">'+['전체 '+rows.length,'확인·주의 '+verify,'신규 '+news].map((s,j)=>'<button aria-pressed="'+(!j)+'">'+s+'</button>').join("")+'</div><div id="roundList"></div><p class="rxdesc">‘처치 유지’는 라운딩 중 별도 언급이 없었다는 약식 표기이며 새 처치 지시가 아닙니다.</p>')+'</section>';
  root.querySelectorAll(".shifts button").forEach((b,j)=>b.onclick=()=>show(j));
