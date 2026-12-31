@@ -1,0 +1,18 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; form-action 'none';base-uri 'none'"><title>라운딩 게시 준비</title><style>body{max-width:660px;margin:5vh auto;padding:16px;font:16px/1.6 system-ui;color:#153942}textarea{width:100%;box-sizing:border-box;padding:10px;border-radius:8px;border:1px solid #b8cdcf;margin-bottom:14px}button{background:#09645e;border:none;color:white;border-radius:8px;padding:14px 22px;font:inherit}pre{overflow-wrap:anywhere;white-space:pre-wrap}</style><h2>라운딩 게시 준비</h2><p>이 화면에서만 암호화합니다. 서버로 전송되지 않습니다.</p><label>게시용 공개키<textarea id="pub" rows="3" autocomplete="off" spellcheck="false"></textarea></label><label>회차별 인계 JSON<textarea id="input" rows="8" autocomplete="off" spellcheck="false"></textarea></label><button>암호화</button><p role="status"></p><pre></pre><script>
+const el=s=>document.querySelector(s),to64=x=>btoa(Array.from(new Uint8Array(x),c=>String.fromCharCode(c)).join("")),enc=new TextEncoder();
+document.querySelector("button").onclick=async()=>{
+ const status=el("[role=status]"),out=el("pre");out.textContent="";
+ try{
+ const a=JSON.parse(el("#input").value);
+ if(!/^\d{4}-\d\d-\d\d$/.test(a.date)||!["09","14","22"].includes(a.slot)||!Array.isArray(a.rows)||!a.rows.length||!a.rows.every(x=>typeof x.name==="string"&&x.name.trim()&&typeof x.newCase==="boolean"&&Array.isArray(x.lines)&&x.lines.length&&x.lines.every(l=>typeof l==="string"&&l.trim())))throw Error();
+ const key=await crypto.subtle.importKey("spki",Uint8Array.from(atob(el("#pub").value.trim()),c=>c.charCodeAt(0)),{name:"RSA-OAEP",hash:"SHA-256"},false,["wrapKey"]);
+ const aes=await crypto.subtle.generateKey({name:"AES-GCM",length:256},true,["encrypt","decrypt"]);
+ const iv=crypto.getRandomValues(new Uint8Array(12)),id=a.date+"-"+a.slot;
+ const options={name:"AES-GCM",iv,additionalData:enc.encode(id)};
+ const ct=await crypto.subtle.encrypt(options,aes,enc.encode(JSON.stringify(a)));
+ if(new TextDecoder().decode(await crypto.subtle.decrypt(options,aes,ct))!==JSON.stringify(a))throw Error();
+ const wrapped=await crypto.subtle.wrapKey("raw",aes,key,"RSA-OAEP");
+ el("#input").value="";status.textContent=id+".enc.json · "+a.rows.length+"마리";out.textContent=JSON.stringify({key:to64(wrapped),iv:to64(iv),ct:to64(ct)});
+ }catch{status.textContent="공개키와 인계 형식을 확인하세요."}
+};
+</script></html>
